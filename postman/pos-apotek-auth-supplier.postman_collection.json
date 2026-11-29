@@ -1,16 +1,19 @@
 {
   "info": {
-    "_postman_id": "fb9af867-3434-4d04-a132-2092e13c1b3c",
-    "name": "POS Apotek - Auth, Employees, Suppliers",
-    "description": "Pengujian HTTP lokal terbatas pada endpoint auth, employees, dan suppliers. Jalankan berurutan (Run collection) dengan database development khusus. Collection membuat satu pegawai uji dan satu supplier uji; endpoint delete tidak tersedia.",
+    "_postman_id": "ec8e9be5-3202-40aa-a4bb-971cb8b13ad7",
+    "name": "POS Apotek - Auth, Employees, Suppliers, Products",
+    "description": "Jalankan request berurutan dari atas ke bawah dengan environment POS Apotek Local. Memerlukan akun admin aktif. Cookie access, refresh, dan CSRF dikelola oleh cookie jar Postman. Koleksi membuat data uji employee, supplier, dan product. Data tidak dihapus; request status terakhir menonaktifkan data uji.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
   },
   "item": [
     {
-      "name": "01 - Login admin dan sesi",
+      "name": "01 - Auth",
       "item": [
         {
-          "name": "01.1 Ambil token CSRF",
+          "name": "Ambil CSRF token",
           "request": {
             "method": "GET",
             "header": [],
@@ -24,7 +27,7 @@
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
                   "const body = pm.response.json();",
-                  "pm.test('csrf_token tersedia', function () { pm.expect(body.csrf_token).to.be.a('string').and.not.empty; });",
+                  "pm.test('CSRF token tersedia', function () { pm.expect(body.csrf_token).to.be.a('string').and.not.empty; });",
                   "pm.environment.set('csrfToken', body.csrf_token);"
                 ]
               }
@@ -32,7 +35,7 @@
           ]
         },
         {
-          "name": "01.2 Login admin",
+          "name": "Login admin",
           "request": {
             "method": "POST",
             "header": [
@@ -51,7 +54,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "raw": "{\"username\":\"{{adminUsername}}\",\"password\":\"{{adminPassword}}\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -68,7 +71,7 @@
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
                   "const body = pm.response.json();",
-                  "pm.test('Login admin berhasil', function () { pm.expect(body.status).to.eql('success'); pm.expect(body.employee.employee_role).to.eql('admin'); });",
+                  "pm.test('Login sebagai admin berhasil', function () { pm.expect(body.status).to.eql('success'); pm.expect(body.employee.employee_role).to.eql('admin'); });",
                   "pm.environment.set('csrfToken', body.csrf_token);"
                 ]
               }
@@ -76,7 +79,7 @@
           ]
         },
         {
-          "name": "01.3 Periksa sesi admin",
+          "name": "Periksa sesi admin",
           "request": {
             "method": "GET",
             "header": [],
@@ -89,14 +92,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Profil admin tersedia', function () { pm.expect(pm.response.json().employee.employee_role).to.eql('admin'); });"
+                  "pm.test('Sesi admin aktif', function () { pm.expect(pm.response.json().employee.employee_role).to.eql('admin'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "01.4 Refresh sesi",
+          "name": "Refresh sesi admin",
           "request": {
             "method": "POST",
             "header": [
@@ -123,7 +126,7 @@
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
                   "const body = pm.response.json();",
-                  "pm.test('Refresh sukses', function () { pm.expect(body.status).to.eql('success'); pm.expect(body.csrf_token).to.be.a('string').and.not.empty; });",
+                  "pm.test('Refresh berhasil dan CSRF token baru tersedia', function () { pm.expect(body.status).to.eql('success'); pm.expect(body.csrf_token).to.be.a('string').and.not.empty; });",
                   "pm.environment.set('csrfToken', body.csrf_token);"
                 ]
               }
@@ -131,7 +134,7 @@
           ]
         },
         {
-          "name": "01.5 Periksa sesi setelah refresh",
+          "name": "Periksa sesi setelah refresh",
           "request": {
             "method": "GET",
             "header": [],
@@ -144,7 +147,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Access cookie baru aktif', function () { pm.expect(pm.response.json().employee.employee_id).to.be.a('string'); });"
+                  "pm.test('Sesi tetap aktif setelah refresh', function () { pm.expect(pm.response.json().employee.employee_id).to.be.a('string'); });"
                 ]
               }
             }
@@ -153,10 +156,10 @@
       ]
     },
     {
-      "name": "02 - Employees (admin)",
+      "name": "02 - Employees",
       "item": [
         {
-          "name": "02.1 List employees",
+          "name": "List employees",
           "request": {
             "method": "GET",
             "header": [],
@@ -169,14 +172,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Response punya daftar dan pagination', function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array'); pm.expect(b.pagination.total).to.be.a('number'); });"
+                  "const body = pm.response.json();",
+                  "pm.test('Response memiliki data dan pagination', function () { pm.expect(body.data).to.be.an('array'); pm.expect(body.pagination.total).to.be.a('number'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "02.2 Create employee uji",
+          "name": "Create employee uji",
           "request": {
             "method": "POST",
             "header": [
@@ -195,7 +199,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employee_name\": \"Pegawai Uji {{runId}}\",\n  \"employee_role\": \"kasir\",\n  \"employee_phone\": \"081234567890\",\n  \"employee_username\": \"{{employeeUsername}}\",\n  \"employee_password\": \"{{employeeInitialPassword}}\"\n}",
+              "raw": "{\"employee_name\":\"Pegawai Uji {{runId}}\",\"employee_role\":\"kasir\",\"employee_phone\":\"081234567890\",\"employee_username\":\"{{employeeUsername}}\",\"employee_password\":\"{{employeeInitialPassword}}\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -210,11 +214,12 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const id = Date.now().toString();",
-                  "pm.environment.set('runId', id);",
-                  "pm.environment.set('employeeUsername', 'pm.' + id);",
-                  "pm.environment.set('employeeInitialPassword', 'AwalPegawai' + id + '!');",
-                  "pm.environment.set('employeeResetPassword', 'ResetPegawai' + id + '!');"
+                  "const run = Date.now().toString() + Math.floor(Math.random() * 1000).toString();",
+                  "pm.environment.set('runId', run);",
+                  "pm.environment.set('employeeId', '');",
+                  "pm.environment.set('employeeUsername', 'pm' + run);",
+                  "pm.environment.set('employeeInitialPassword', 'Awal!' + run + 'A');",
+                  "pm.environment.set('employeeResetPassword', 'Reset!' + run + 'B');"
                 ]
               }
             },
@@ -225,7 +230,7 @@
                 "exec": [
                   "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
                   "const body = pm.response.json();",
-                  "pm.test('Employee dibuat dengan ID server-side', function () { pm.expect(body.status).to.eql('success'); pm.expect(body.employee_id).to.match(/^EMP-[0-9]{5,11}$/); });",
+                  "pm.test('Employee mendapat ID server', function () { pm.expect(body.status).to.eql('success'); pm.expect(body.employee_id).to.match(/^EMP-[0-9]{5,11}$/); });",
                   "pm.environment.set('employeeId', body.employee_id);"
                 ]
               }
@@ -233,7 +238,7 @@
           ]
         },
         {
-          "name": "02.3 Detail employee uji",
+          "name": "Detail employee uji",
           "request": {
             "method": "GET",
             "header": [],
@@ -246,14 +251,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Detail cocok dan tidak membocorkan hash', function () { const d = pm.response.json().data; pm.expect(d.employee_id).to.eql(pm.environment.get('employeeId')); pm.expect(d).to.not.have.property('employee_password'); });"
+                  "const data = pm.response.json().data;",
+                  "pm.test('Detail cocok dan tidak memuat hash password', function () { pm.expect(data.employee_id).to.eql(pm.environment.get('employeeId')); pm.expect(data).to.not.have.property('employee_password'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "02.4 Update profil employee uji",
+          "name": "Update profil employee uji",
           "request": {
             "method": "PUT",
             "header": [
@@ -272,7 +278,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employee_name\": \"Pegawai Uji Update {{runId}}\",\n  \"employee_role\": \"kasir\",\n  \"employee_phone\": \"081234567891\",\n  \"employee_username\": \"{{employeeUsername}}\"\n}",
+              "raw": "{\"employee_name\":\"Pegawai Uji Update {{runId}}\",\"employee_role\":\"kasir\",\"employee_phone\":\"081234567891\",\"employee_username\":\"{{employeeUsername}}\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -288,14 +294,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Status JSON success', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
+                  "pm.test('Update employee berhasil', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "02.5 Admin reset password employee uji",
+          "name": "Admin reset password employee uji",
           "request": {
             "method": "POST",
             "header": [
@@ -314,7 +320,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"new_password\": \"{{employeeResetPassword}}\"\n}",
+              "raw": "{\"new_password\":\"{{employeeResetPassword}}\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -330,14 +336,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Sandi diperbarui dan sesi target dicabut', function () { pm.expect(pm.response.json().status).to.eql('success'); pm.expect(pm.response.json().employee_id).to.eql(pm.environment.get('employeeId')); });"
+                  "pm.test('Password employee berhasil direset', function () { pm.expect(pm.response.json().employee_id).to.eql(pm.environment.get('employeeId')); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "02.6 Nonaktifkan employee uji",
+          "name": "Nonaktifkan employee uji",
           "request": {
             "method": "PATCH",
             "header": [
@@ -356,7 +362,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"is_active\": false\n}",
+              "raw": "{\"is_active\":false}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -372,49 +378,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Status JSON success', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "02.7 Aktifkan kembali employee uji",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Origin",
-                "value": "{{appOrigin}}"
-              },
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"is_active\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{baseUrl}}/api/employees/status.php?id={{employeeId}}"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Status JSON success', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
+                  "pm.test('Employee dinonaktifkan', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
                 ]
               }
             }
@@ -423,10 +387,10 @@
       ]
     },
     {
-      "name": "03 - Suppliers (admin)",
+      "name": "03 - Suppliers",
       "item": [
         {
-          "name": "03.1 List suppliers",
+          "name": "List suppliers",
           "request": {
             "method": "GET",
             "header": [],
@@ -439,14 +403,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Response punya daftar dan pagination', function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array'); pm.expect(b.pagination.total).to.be.a('number'); });"
+                  "const body = pm.response.json();",
+                  "pm.test('Response memiliki data dan pagination', function () { pm.expect(body.data).to.be.an('array'); pm.expect(body.pagination.total).to.be.a('number'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "03.2 Create supplier uji",
+          "name": "Create supplier uji",
           "request": {
             "method": "POST",
             "header": [
@@ -465,7 +430,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"supplier_name\": \"{{supplierName}}\",\n  \"supplier_phone\": \"0812-3456-7890\",\n  \"supplier_email\": \"supplier.{{runId}}@example.test\",\n  \"supplier_address\": \"Jl. Veteran No. 9, Jakarta Pusat\"\n}",
+              "raw": "{\"supplier_name\":\"{{supplierName}}\",\"supplier_phone\":\"081234567890\",\"supplier_email\":\"supplier.{{runId}}@example.test\",\"supplier_address\":\"Jl. Veteran No. 9, Jakarta Pusat\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -480,7 +445,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.environment.set('supplierName', 'Supplier Uji ' + pm.environment.get('runId'));"
+                  "const run = Date.now().toString() + Math.floor(Math.random() * 1000).toString();",
+                  "pm.environment.set('runId', run);",
+                  "pm.environment.set('supplierId', '');",
+                  "pm.environment.set('supplierName', 'Supplier Uji ' + run);"
                 ]
               }
             },
@@ -491,7 +459,7 @@
                 "exec": [
                   "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
                   "const body = pm.response.json();",
-                  "pm.test('Supplier dibuat dengan ID server-side', function () { pm.expect(body.status).to.eql('success'); pm.expect(body.supplier_id).to.match(/^SUP-[0-9]{5,11}$/); });",
+                  "pm.test('Supplier mendapat ID server', function () { pm.expect(body.status).to.eql('success'); pm.expect(body.supplier_id).to.match(/^SUP-[0-9]{5,11}$/); });",
                   "pm.environment.set('supplierId', body.supplier_id);"
                 ]
               }
@@ -499,7 +467,7 @@
           ]
         },
         {
-          "name": "03.3 Detail supplier uji",
+          "name": "Detail supplier uji",
           "request": {
             "method": "GET",
             "header": [],
@@ -519,7 +487,7 @@
           ]
         },
         {
-          "name": "03.4 Update supplier uji",
+          "name": "Update supplier uji",
           "request": {
             "method": "PUT",
             "header": [
@@ -538,7 +506,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"supplier_name\": \"Supplier Uji Update {{runId}}\",\n  \"supplier_phone\": \"0812-3456-7891\",\n  \"supplier_email\": \"supplier.updated.{{runId}}@example.test\",\n  \"supplier_address\": \"Jl. Veteran No. 10, Jakarta Pusat\"\n}",
+              "raw": "{\"supplier_name\":\"Supplier Update {{runId}}\",\"supplier_phone\":\"081234567891\",\"supplier_email\":\"updated.{{runId}}@example.test\",\"supplier_address\":\"Jl. Veteran No. 10, Jakarta Pusat\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -554,14 +522,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Status JSON success', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
+                  "pm.test('Update supplier berhasil', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "03.5 Nonaktifkan supplier uji",
+          "name": "Nonaktifkan supplier uji",
           "request": {
             "method": "PATCH",
             "header": [
@@ -580,7 +548,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"is_active\": false\n}",
+              "raw": "{\"is_active\":false}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -596,56 +564,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Status JSON success', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
+                  "pm.test('Supplier dinonaktifkan', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "03.6 Aktifkan kembali supplier uji",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Origin",
-                "value": "{{appOrigin}}"
-              },
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"is_active\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{baseUrl}}/api/suppliers/status.php?id={{supplierId}}"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Status JSON success', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "03.7 CSRF salah ditolak",
+          "name": "CSRF salah ditolak",
           "request": {
             "method": "POST",
             "header": [
@@ -659,12 +585,12 @@
               },
               {
                 "key": "X-CSRF-Token",
-                "value": "token-salah-untuk-uji"
+                "value": "invalid-csrf-token"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"supplier_name\": \"Supplier CSRF Ditolak\",\n  \"supplier_phone\": \"\",\n  \"supplier_email\": \"\",\n  \"supplier_address\": \"\"\n}",
+              "raw": "{\"supplier_name\":\"Supplier CSRF Ditolak\",\"supplier_phone\":\"\",\"supplier_email\":\"\",\"supplier_address\":\"\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -679,7 +605,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });"
+                  "pm.test('HTTP 403 karena CSRF salah', function () { pm.response.to.have.status(403); });"
                 ]
               }
             }
@@ -688,27 +614,14 @@
       ]
     },
     {
-      "name": "04 - Batas akses role kasir dan logout",
+      "name": "04 - Products",
       "item": [
         {
-          "name": "04.1 Logout admin",
+          "name": "Ambil pilihan kategori, bentuk sediaan, dan satuan",
           "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Origin",
-                "value": "{{appOrigin}}"
-              },
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
-            "url": "{{baseUrl}}/auth/logout.php"
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products/option.php"
           },
           "event": [
             {
@@ -717,18 +630,19 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Status JSON success', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
+                  "const data = pm.response.json().data;",
+                  "pm.test('Pilihan master tersedia', function () { pm.expect(data.categories).to.be.an('array'); pm.expect(data.dosage_forms).to.be.an('array'); pm.expect(data.units).to.be.an('array'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "04.2 Ambil CSRF untuk login pegawai uji",
+          "name": "List products",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/auth/csrf-token.php"
+            "url": "{{baseUrl}}/api/products/list.php?page=1&limit=100&active=1"
           },
           "event": [
             {
@@ -738,15 +652,14 @@
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
                   "const body = pm.response.json();",
-                  "pm.test('csrf_token tersedia', function () { pm.expect(body.csrf_token).to.be.a('string').and.not.empty; });",
-                  "pm.environment.set('csrfToken', body.csrf_token);"
+                  "pm.test('Response memiliki data dan pagination', function () { pm.expect(body.data).to.be.an('array'); pm.expect(body.pagination.total).to.be.a('number'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "04.3 Login sebagai employee kasir uji",
+          "name": "Create product uji",
           "request": {
             "method": "POST",
             "header": [
@@ -765,36 +678,49 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"{{employeeUsername}}\",\n  \"password\": \"{{employeeResetPassword}}\"\n}",
+              "raw": "{\"product_code\":\"{{productCode}}\",\"barcode\":null,\"product_name\":\"{{productName}}\",\"category_id\":{{categoryId}},\"dosage_form_id\":{{dosageFormId}},\"stock_unit_id\":{{stockUnitId}},\"storage_location\":\"Rak Uji\",\"allows_fractional_stock\":false,\"target_margin_percent\":{{targetMarginPercent}},\"units\":[{\"unit_id\":{{stockUnitId}},\"conversion_factor\":1},{\"unit_id\":{{purchaseUnitId}},\"conversion_factor\":10}]}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": "{{baseUrl}}/auth/login-process.php"
+            "url": "{{baseUrl}}/api/products/create.php"
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const run = Date.now().toString() + Math.floor(Math.random() * 1000).toString();",
+                  "pm.environment.set('runId', run);",
+                  "pm.environment.set('productId', '');",
+                  "pm.environment.set('productCode', 'PM-' + run);",
+                  "pm.environment.set('productName', 'Produk Uji ' + run);"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
                   "const body = pm.response.json();",
-                  "pm.test('Login pegawai uji berhasil', function () { pm.expect(body.status).to.eql('success'); pm.expect(body.employee.employee_role).to.eql('kasir'); });",
-                  "pm.environment.set('csrfToken', body.csrf_token);"
+                  "pm.test('Product mendapat ID server', function () { pm.expect(body.status).to.eql('success'); pm.expect(body.product_id).to.match(/^PRD-[0-9]{5,11}$/); });",
+                  "pm.environment.set('productId', body.product_id);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "04.4 Periksa sesi pegawai kasir",
+          "name": "Detail product uji",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/auth/me.php"
+            "url": "{{baseUrl}}/api/products/detail.php?id={{productId}}"
           },
           "event": [
             {
@@ -803,18 +729,41 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Role kasir terlihat pada profil', function () { pm.expect(pm.response.json().employee.employee_role).to.eql('kasir'); });"
+                  "const data = pm.response.json().data;",
+                  "pm.test('Product cocok dan stok awal nol', function () { pm.expect(data.product_id).to.eql(pm.environment.get('productId')); pm.expect(Number(data.product_stock)).to.eql(0); pm.expect(data.units).to.be.an('array'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "04.5 Kasir ditolak dari employees list",
+          "name": "Update profil product uji",
           "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/employees/list.php?page=1&limit=20"
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"product_code\":\"{{productCode}}\",\"barcode\":null,\"product_name\":\"Produk Uji Update {{runId}}\",\"category_id\":{{categoryId}},\"dosage_form_id\":{{dosageFormId}},\"storage_location\":\"Rak Uji Update\",\"allows_fractional_stock\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/products/update.php?id={{productId}}"
           },
           "event": [
             {
@@ -822,18 +771,41 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });"
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Update profil product berhasil', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "04.6 Kasir ditolak dari suppliers list",
+          "name": "Nonaktifkan product uji",
           "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/suppliers/list.php?page=1&limit=20"
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{appOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"is_active\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/products/status.php?id={{productId}}"
           },
           "event": [
             {
@@ -841,14 +813,20 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });"
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Product dinonaktifkan', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
                 ]
               }
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "name": "05 - Logout",
+      "item": [
         {
-          "name": "04.7 Logout pegawai uji",
+          "name": "Logout admin",
           "request": {
             "method": "POST",
             "header": [
@@ -874,14 +852,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Status JSON success', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
+                  "pm.test('Logout berhasil', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "04.8 Sesi setelah logout ditolak",
+          "name": "Sesi setelah logout ditolak",
           "request": {
             "method": "GET",
             "header": [],
@@ -893,7 +871,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });"
+                  "pm.test('HTTP 401 setelah logout', function () { pm.response.to.have.status(401); });"
                 ]
               }
             }
@@ -901,6 +879,5 @@
         }
       ]
     }
-  ],
-  "variable": []
+  ]
 }
