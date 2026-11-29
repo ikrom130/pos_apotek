@@ -204,6 +204,7 @@ final class SupplierUpdateTest extends TestCase
         // Mencoba mengubah SUP-00002 menggunakan email milik SUP-00001 (asumsi supplier_email UNIQUE)
         $response = $this->executeUpdate('SUP-00002', $this->validPayload([
             'supplier_email' => 'satu@supplier.test',
+            'supplier_phone' => '0811-1111-1111',
         ]));
 
         $this->assertSame(409, $response->statusCode);
