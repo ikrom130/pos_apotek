@@ -6,12 +6,11 @@ Dokumen ini menjelaskan struktur database target POS Apotek berbasis PHP native 
 
 Database target dibuat terpisah dari database lama agar struktur dapat diperiksa terlebih dahulu sebelum digunakan oleh endpoint PHP.
 
-**Status:** rancangan struktur telah disusun. SQL belum dinyatakan berhasil dijalankan atau diuji pada MySQL lokal.
+**Status:** dokumen ini menjelaskan rancangan skema dan aturan bisnis. Endpoint master product telah tersedia, tetapi rancangan ini tidak membuktikan dump SQL yang digunakan cocok dengan source terkini. Cocokkan dengan dump dan `SHOW CREATE TABLE` pada database yang memang dipilih untuk diperiksa.
 
 ## 2. Berkas proyek
 
-- `pos_apotek_target_schema.sql`: membuat database dan tabel target.
-- `pos_apotek_target_validation.sql`: memeriksa struktur dan beberapa aturan konsistensi.
+- Dokumen lama merujuk `pos_apotek_target_schema.sql` dan `pos_apotek_target_validation.sql`; kedua file tersebut tidak ditemukan di root project pada pemeriksaan terakhir. Gunakan dump SQL yang tersedia secara terpisah sebagai acuan aktual.
 - `README_pos_apotek_target.md`: dokumentasi struktur, aturan bisnis, dan pengujian.
 
 ## 3. Database target
@@ -84,13 +83,15 @@ Ganti `USER_DATABASE` dengan username MySQL lokal.
 | --------------------- | ------------------------------------ |
 | `inventory_movements` | Ledger utama seluruh pergerakan stok |
 
-Total target: **22 tabel**.
+Dokumen rancangan ini mencantumkan **22 tabel**. Angka tersebut adalah hitungan rancangan, bukan verifikasi dump/database terkini. Dump SQL yang diperiksa sebelumnya berisi 24 pernyataan `CREATE TABLE`; selaraskan versinya sebelum mengandalkan hitungan ini.
 
 ## 5. Keputusan bisnis penting
 
 ### Produk dan satuan
 
 - Produk boleh didaftarkan sebelum mempunyai stok.
+- Endpoint create product menetapkan stok awal `0.000` dan tidak menerima input stok.
+- `category_id` dan `dosage_form_id` boleh `NULL`, termasuk untuk produk yang tidak memerlukan bentuk sediaan.
 - Setiap produk mempunyai satu satuan dasar stok.
 - `product_units` menjadi sumber konversi satuan khusus produk.
 - Faktor konversi harus berupa bilangan bulat positif.
@@ -99,6 +100,8 @@ Total target: **22 tabel**.
 - `products.storage_location` adalah teks opsional untuk keterangan rak atau lokasi penyimpanan. Petunjuk pengisiannya akan ditambahkan di frontend.
 
 Aplikasi wajib menjaga agar satuan dasar di `products.stock_unit_id` sesuai dengan baris satuan dasar di `product_units`.
+
+Endpoint master product saat ini tersedia di `api/products/` untuk option, list, detail, create, update profil, dan status; test per endpoint berada di `tests/products/`. Pengaturan harga/satuan dan alur penerimaan stok belum disediakan oleh endpoint purchasing.
 
 ### Supplier
 
@@ -176,8 +179,8 @@ Password pegawai harus disimpan menggunakan hash dari `password_hash()` dan dipe
 
 ## 7. Rencana pengujian
 
-- [ ] SQL skema berhasil dijalankan pada database target.
-- [ ] Terdapat 22 tabel.
+- [ ] Cocokkan dump SQL yang dipilih dengan rancangan ini dan database target.
+- [ ] Verifikasi jumlah tabel terhadap versi dump yang digunakan; 22 adalah hitungan rancangan dokumen ini.
 - [ ] Kolom `products.storage_location` tersedia dan boleh bernilai `NULL`.
 - [ ] Foreign key dan unique index terdaftar dengan benar.
 - [ ] `CHECK` constraint diuji dengan nilai valid dan tidak valid.

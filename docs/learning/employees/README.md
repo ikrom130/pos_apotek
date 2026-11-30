@@ -43,8 +43,8 @@ Import collection dan environment di folder postman/:
 - postman/pos-apotek-auth-supplier.postman_collection.json
 - postman/pos-apotek-local.postman_environment.json
 
-Pilih POS Apotek Local, isi adminUsername/adminPassword, lalu jalankan collection berurutan. Collection membuat satu pegawai kasir uji, mengganti profil/password/statusnya, login dengan akun tersebut untuk menguji penolakan akses kasir, lalu logout. Tidak ada endpoint delete sehingga pegawai uji tetap aktif di database.
+Pilih POS Apotek Local, isi adminUsername/adminPassword, lalu jalankan collection berurutan. Collection mencakup auth, employees, suppliers, dan products. Request status dapat menonaktifkan record uji; tidak ada endpoint delete sehingga record tetap tersimpan di database.
 
-Sebelum mengulang collection, periksa employeeId/supplierId di environment. Jika create gagal pada run sebelumnya dan ID lama tersimpan, request selanjutnya berpotensi memakai ID lama. Collection membuat password uji dinamis dan menyimpannya ke environment aktif; tinjau nilai environment sebelum export/commit.
+Periksa environment sebelum export/commit, khususnya credential dan nilai uji yang diisi script. Collection mendefinisikan 48 assertion; angka tersebut bukan hasil run yang berhasil.
 
 Gunakan database development khusus yang aman diubah. Jangan memakai akun atau data staging/produksi.

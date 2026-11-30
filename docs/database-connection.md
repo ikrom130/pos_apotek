@@ -1,40 +1,43 @@
-# Database Connection
+# Koneksi Database
 
 ## Tujuan
 
-Mengelola koneksi PHP ke MySQL menggunakan PDO melalui `config/database.php`.
+Aplikasi PHP terhubung ke MySQL menggunakan PDO melalui `config/database.php`. Konfigurasi runtime aplikasi dan koneksi PHPUnit merupakan jalur terpisah.
 
-## Konfigurasi
+## Konfigurasi aplikasi
 
-Variabel konfigurasi dibaca dari environment atau file `.env` pada root project.
+`config/database.php` memuat nilai environment dari `.env` di root project, lalu membangun koneksi PDO. Atur konfigurasi lokal melalui environment aplikasi, tanpa menaruh kredensial ke dokumentasi atau Git.
 
-| Variabel  | Fungsi         |
-| --------- | -------------- |
-| `DB_HOST` | Host MySQL     |
-| `DB_PORT` | Port MySQL     |
-| `DB_NAME` | Nama database  |
+| Variabel | Fungsi |
+| --- | --- |
+| `DB_HOST` | Host MySQL |
+| `DB_PORT` | Port MySQL |
+| `DB_NAME` | Nama database aplikasi |
 | `DB_USER` | Username MySQL |
 | `DB_PASS` | Password MySQL |
 
-## Cara Penggunaan
+Jika `DB_NAME` tidak diatur, `config/database.php` menggunakan nilai fallback yang ditetapkan di source. Untuk menghindari salah sambung, isi konfigurasi database lokal secara eksplisit.
+
+Contoh penggunaan di PHP:
 
 ```php
-// Sesuaikan jumlah tingkat folder mundur (../) dengan lokasi file pemanggil
 require_once __DIR__ . '/config/database.php';
 
 $database = new Database();
 $pdo = $database->getConnection();
 ```
 
-## Pengujian
+## Koneksi PHPUnit
 
-1. Jalankan perintah `php -l config/database.php` untuk mengecek sintaks.
-2. Pastikan ekstensi `PDO` dan `pdo_mysql` sudah aktif di PHP Anda.
-3. Jalankan file pengujian koneksi: `php test_connection.php`.
-4. Pastikan database yang dilaporkan terhubung adalah `pos_staging`.
+`tests/bootstrap.php` menetapkan konfigurasi test tersendiri melalui `testDbConfig`; test yang menggunakan helper ini terhubung ke database `test_pos_apotek_target`. Konfigurasi ini tidak mengambil koneksi dari konfigurasi runtime aplikasi. `phpunit.xml.dist` saat ini mencantumkan nama database berbeda, sehingga periksa bootstrap sebelum menjalankan test.
 
-## Status
+Beberapa test menjalankan `TRUNCATE` pada tabel. Jalankan PHPUnit hanya pada database test disposable yang boleh dikosongkan, jangan pada database aplikasi, Postman, atau produksi. `ProductEndpointTestCase` memiliki pemeriksaan nama database sebelum menyiapkan fixture.
 
-- Implementasi: Selesai dan sukses bermigrasi ke PDO.
-- Sintaks: Valid (Terverifikasi).
-- Koneksi MySQL: Berhasil diverifikasi pada lingkungan lokal.
+Test memanggil handler secara langsung. PHPUnit tidak memverifikasi koneksi browser/HTTP, cookie, Origin, dan perilaku web server; gunakan Postman untuk pemeriksaan HTTP.
+
+## Pemeriksaan koneksi
+
+- Pastikan ekstensi PHP `PDO` dan `pdo_mysql` aktif pada runtime yang dipilih aplikasi.
+- Pastikan host, port, nama database, dan user sesuai konfigurasi lokal.
+- Gunakan skrip atau endpoint pemeriksaan yang memang tersedia di project; jangan mengandalkan `test_connection.php` karena file tersebut tidak ada di root project saat dokumentasi ini diperbarui.
+- Jangan mencetak isi `.env`, password, atau token ke log maupun dokumentasi.
