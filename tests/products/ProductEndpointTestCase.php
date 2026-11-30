@@ -306,8 +306,15 @@ abstract class ProductEndpointTestCase extends TestCase
              WHERE product_id REGEXP '^PRD-[0-9]{5,11}$'"
         )->fetchColumn();
 
+        $maximumProductUnitNumber = (int) $this->db->query(
+            "SELECT COALESCE(MAX(CAST(SUBSTRING(product_id, 5) AS UNSIGNED)), 0)
+             FROM product_units
+             WHERE product_id REGEXP '^PRD-[0-9]{5,11}$'"
+        )->fetchColumn();
+
         $this->sequenceBase = max(
             $maximumProductNumber,
+            $maximumProductUnitNumber,
             $this->productSequenceBefore ?? 0
         );
 
