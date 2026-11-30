@@ -53,9 +53,9 @@ Import file project berikut:
 
 Pilih environment POS Apotek Local. Nilai baseUrl dan appOrigin default ke https://pos_apotek.test; sesuaikan keduanya jika domain Herd Anda berbeda. Isi adminUsername dan adminPassword dengan akun development. Credential tidak dicantumkan dalam file template.
 
-Jalankan collection secara berurutan agar CSRF, login, refresh, cookie, dan logout bekerja sesuai alur. Collection mencakup auth, employees, dan suppliers; pengujian auth tidak dipisah menjadi collection kedua. Jangan menjalankan collection ke database yang datanya harus dipertahankan.
+Jalankan collection secara berurutan agar CSRF, login, refresh, cookie, dan logout bekerja sesuai alur. Collection mencakup auth, employees, suppliers, dan products; pengujian auth tidak dipisah menjadi collection kedua. File collection mendefinisikan 48 assertion, bukan hasil run. Jangan menjalankan collection ke database yang datanya harus dipertahankan.
 
-Pengguna melaporkan hasil run lokal terakhir: 50 pass, 0 failed, 0 error. Itu hasil Postman, bukan hasil PHPUnit.
+Jangan menyimpulkan assertion berhasil tanpa menjalankan collection dan memeriksa hasil run aktual. Tidak ada request Postman yang dijalankan saat dokumen ini diperbarui.
 
 ## Jika request gagal
 

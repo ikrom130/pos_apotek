@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "ec8e9be5-3202-40aa-a4bb-971cb8b13ad7",
-    "name": "POS Apotek - Auth, Employees, Suppliers, Products",
-    "description": "Jalankan request berurutan dari atas ke bawah dengan environment POS Apotek Local. Memerlukan akun admin aktif. Cookie access, refresh, dan CSRF dikelola oleh cookie jar Postman. Koleksi membuat data uji employee, supplier, dan product. Data tidak dihapus; request status terakhir menonaktifkan data uji.",
+    "name": "POS Apotek - Auth, Employees, Suppliers, Catalogs, Products",
+    "description": "Jalankan request berurutan dari atas ke bawah dengan environment POS Apotek Local. Memerlukan akun admin aktif. Cookie access, refresh, dan CSRF dikelola oleh cookie jar Postman. Koleksi membuat data uji employee, supplier, kategori, bentuk sediaan, satuan, dan product. Data tidak dihapus; request status terakhir menonaktifkan data uji.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -614,14 +614,643 @@
       ]
     },
     {
-      "name": "04 - Products",
+      "name": "04 - Catalogs",
+      "item": [
+        {
+          "name": "Categories",
+          "item": [
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test('Daftar Categories memiliki pagination', function () { pm.expect(body.data).to.be.an('array'); pm.expect(body.pagination.total).to.be.a('number'); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "List Categories",
+              "request": {
+                "header": [],
+                "url": "{{baseUrl}}/api/catalogs/list.php?resource=categories&page=1&limit=100&active=1",
+                "method": "GET"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const suffix = Date.now().toString() + Math.floor(Math.random() * 1000).toString();",
+                      "pm.environment.set('catalogCategoryId', '');",
+                      "pm.environment.set('catalogRunId', suffix);",
+                      "pm.environment.set('catalogCategoryName', 'Kategori Uji ' + suffix);"
+                    ]
+                  },
+                  "listen": "prerequest"
+                },
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                      "const body = pm.response.json();",
+                      "pm.test('Categories mendapat ID baru', function () { pm.expect(body.status).to.eql('success'); pm.expect(Number(body.id)).to.be.above(0); });",
+                      "pm.environment.set('catalogCategoryId', String(body.id));"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Create Categories uji",
+              "request": {
+                "header": [
+                  {
+                    "value": "application/json",
+                    "key": "Content-Type"
+                  },
+                  {
+                    "value": "{{appOrigin}}",
+                    "key": "Origin"
+                  },
+                  {
+                    "value": "{{csrfToken}}",
+                    "key": "X-CSRF-Token"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\"category_name\":\"{{catalogCategoryName}}\",\"description\":\"Kategori uji Postman\"}"
+                },
+                "url": "{{baseUrl}}/api/catalogs/create.php?resource=categories",
+                "method": "POST"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test('Detail Categories cocok', function () { pm.expect(Number(body.data.category_id)).to.eql(Number(pm.environment.get('catalogCategoryId'))); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Detail Categories uji",
+              "request": {
+                "header": [],
+                "url": "{{baseUrl}}/api/catalogs/detail.php?resource=categories&id={{catalogCategoryId}}",
+                "method": "GET"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Categories berhasil diperbarui', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Update Categories uji",
+              "request": {
+                "header": [
+                  {
+                    "value": "application/json",
+                    "key": "Content-Type"
+                  },
+                  {
+                    "value": "{{appOrigin}}",
+                    "key": "Origin"
+                  },
+                  {
+                    "value": "{{csrfToken}}",
+                    "key": "X-CSRF-Token"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\"category_name\":\"{{catalogCategoryName}} Revisi\",\"description\":\"Kategori uji Postman diperbarui\"}"
+                },
+                "url": "{{baseUrl}}/api/catalogs/update.php?resource=categories&id={{catalogCategoryId}}",
+                "method": "PUT"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Categories dinonaktifkan', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Nonaktifkan Categories uji",
+              "request": {
+                "header": [
+                  {
+                    "value": "application/json",
+                    "key": "Content-Type"
+                  },
+                  {
+                    "value": "{{appOrigin}}",
+                    "key": "Origin"
+                  },
+                  {
+                    "value": "{{csrfToken}}",
+                    "key": "X-CSRF-Token"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\"is_active\":false}"
+                },
+                "url": "{{baseUrl}}/api/catalogs/status.php?resource=categories&id={{catalogCategoryId}}",
+                "method": "PATCH"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test('Categories berstatus nonaktif', function () { pm.expect(Number(body.data.is_active)).to.eql(0); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Periksa Categories nonaktif",
+              "request": {
+                "header": [],
+                "url": "{{baseUrl}}/api/catalogs/detail.php?resource=categories&id={{catalogCategoryId}}",
+                "method": "GET"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dosage forms",
+          "item": [
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test('Daftar Dosage forms memiliki pagination', function () { pm.expect(body.data).to.be.an('array'); pm.expect(body.pagination.total).to.be.a('number'); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "List Dosage forms",
+              "request": {
+                "header": [],
+                "url": "{{baseUrl}}/api/catalogs/list.php?resource=dosage_forms&page=1&limit=100&active=1",
+                "method": "GET"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const suffix = Date.now().toString() + Math.floor(Math.random() * 1000).toString();",
+                      "pm.environment.set('catalogDosageFormId', '');",
+                      "pm.environment.set('catalogRunId', suffix);",
+                      "pm.environment.set('catalogDosageFormName', 'Bentuk Uji ' + suffix);"
+                    ]
+                  },
+                  "listen": "prerequest"
+                },
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                      "const body = pm.response.json();",
+                      "pm.test('Dosage forms mendapat ID baru', function () { pm.expect(body.status).to.eql('success'); pm.expect(Number(body.id)).to.be.above(0); });",
+                      "pm.environment.set('catalogDosageFormId', String(body.id));"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Create Dosage forms uji",
+              "request": {
+                "header": [
+                  {
+                    "value": "application/json",
+                    "key": "Content-Type"
+                  },
+                  {
+                    "value": "{{appOrigin}}",
+                    "key": "Origin"
+                  },
+                  {
+                    "value": "{{csrfToken}}",
+                    "key": "X-CSRF-Token"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\"form_name\":\"{{catalogDosageFormName}}\",\"description\":\"Bentuk sediaan uji Postman\"}"
+                },
+                "url": "{{baseUrl}}/api/catalogs/create.php?resource=dosage_forms",
+                "method": "POST"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test('Detail Dosage forms cocok', function () { pm.expect(Number(body.data.dosage_form_id)).to.eql(Number(pm.environment.get('catalogDosageFormId'))); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Detail Dosage forms uji",
+              "request": {
+                "header": [],
+                "url": "{{baseUrl}}/api/catalogs/detail.php?resource=dosage_forms&id={{catalogDosageFormId}}",
+                "method": "GET"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Dosage forms berhasil diperbarui', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Update Dosage forms uji",
+              "request": {
+                "header": [
+                  {
+                    "value": "application/json",
+                    "key": "Content-Type"
+                  },
+                  {
+                    "value": "{{appOrigin}}",
+                    "key": "Origin"
+                  },
+                  {
+                    "value": "{{csrfToken}}",
+                    "key": "X-CSRF-Token"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\"form_name\":\"{{catalogDosageFormName}} Revisi\",\"description\":\"Bentuk sediaan uji Postman diperbarui\"}"
+                },
+                "url": "{{baseUrl}}/api/catalogs/update.php?resource=dosage_forms&id={{catalogDosageFormId}}",
+                "method": "PUT"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Dosage forms dinonaktifkan', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Nonaktifkan Dosage forms uji",
+              "request": {
+                "header": [
+                  {
+                    "value": "application/json",
+                    "key": "Content-Type"
+                  },
+                  {
+                    "value": "{{appOrigin}}",
+                    "key": "Origin"
+                  },
+                  {
+                    "value": "{{csrfToken}}",
+                    "key": "X-CSRF-Token"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\"is_active\":false}"
+                },
+                "url": "{{baseUrl}}/api/catalogs/status.php?resource=dosage_forms&id={{catalogDosageFormId}}",
+                "method": "PATCH"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test('Dosage forms berstatus nonaktif', function () { pm.expect(Number(body.data.is_active)).to.eql(0); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Periksa Dosage forms nonaktif",
+              "request": {
+                "header": [],
+                "url": "{{baseUrl}}/api/catalogs/detail.php?resource=dosage_forms&id={{catalogDosageFormId}}",
+                "method": "GET"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Units",
+          "item": [
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test('Daftar Units memiliki pagination', function () { pm.expect(body.data).to.be.an('array'); pm.expect(body.pagination.total).to.be.a('number'); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "List Units",
+              "request": {
+                "header": [],
+                "url": "{{baseUrl}}/api/catalogs/list.php?resource=units&page=1&limit=100&active=1",
+                "method": "GET"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const suffix = Date.now().toString() + Math.floor(Math.random() * 1000).toString();",
+                      "pm.environment.set('catalogUnitId', '');",
+                      "pm.environment.set('catalogRunId', suffix);",
+                      "pm.environment.set('catalogUnitName', 'Satuan Uji ' + suffix); pm.environment.set('catalogUnitSymbol', 'u' + suffix.slice(-10));"
+                    ]
+                  },
+                  "listen": "prerequest"
+                },
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                      "const body = pm.response.json();",
+                      "pm.test('Units mendapat ID baru', function () { pm.expect(body.status).to.eql('success'); pm.expect(Number(body.id)).to.be.above(0); });",
+                      "pm.environment.set('catalogUnitId', String(body.id));"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Create Units uji",
+              "request": {
+                "header": [
+                  {
+                    "value": "application/json",
+                    "key": "Content-Type"
+                  },
+                  {
+                    "value": "{{appOrigin}}",
+                    "key": "Origin"
+                  },
+                  {
+                    "value": "{{csrfToken}}",
+                    "key": "X-CSRF-Token"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\"unit_name\":\"{{catalogUnitName}}\",\"unit_symbol\":\"{{catalogUnitSymbol}}\"}"
+                },
+                "url": "{{baseUrl}}/api/catalogs/create.php?resource=units",
+                "method": "POST"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test('Detail Units cocok', function () { pm.expect(Number(body.data.unit_id)).to.eql(Number(pm.environment.get('catalogUnitId'))); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Detail Units uji",
+              "request": {
+                "header": [],
+                "url": "{{baseUrl}}/api/catalogs/detail.php?resource=units&id={{catalogUnitId}}",
+                "method": "GET"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Units berhasil diperbarui', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Update Units uji",
+              "request": {
+                "header": [
+                  {
+                    "value": "application/json",
+                    "key": "Content-Type"
+                  },
+                  {
+                    "value": "{{appOrigin}}",
+                    "key": "Origin"
+                  },
+                  {
+                    "value": "{{csrfToken}}",
+                    "key": "X-CSRF-Token"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\"unit_name\":\"{{catalogUnitName}} Revisi\",\"unit_symbol\":\"{{catalogUnitSymbol}}R\"}"
+                },
+                "url": "{{baseUrl}}/api/catalogs/update.php?resource=units&id={{catalogUnitId}}",
+                "method": "PUT"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "pm.test('Units dinonaktifkan', function () { pm.expect(pm.response.json().status).to.eql('success'); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Nonaktifkan Units uji",
+              "request": {
+                "header": [
+                  {
+                    "value": "application/json",
+                    "key": "Content-Type"
+                  },
+                  {
+                    "value": "{{appOrigin}}",
+                    "key": "Origin"
+                  },
+                  {
+                    "value": "{{csrfToken}}",
+                    "key": "X-CSRF-Token"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\"is_active\":false}"
+                },
+                "url": "{{baseUrl}}/api/catalogs/status.php?resource=units&id={{catalogUnitId}}",
+                "method": "PATCH"
+              }
+            },
+            {
+              "event": [
+                {
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                      "const body = pm.response.json();",
+                      "pm.test('Units berstatus nonaktif', function () { pm.expect(Number(body.data.is_active)).to.eql(0); });"
+                    ]
+                  },
+                  "listen": "test"
+                }
+              ],
+              "name": "Periksa Units nonaktif",
+              "request": {
+                "header": [],
+                "url": "{{baseUrl}}/api/catalogs/detail.php?resource=units&id={{catalogUnitId}}",
+                "method": "GET"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Products",
       "item": [
         {
           "name": "Ambil pilihan kategori, bentuk sediaan, dan satuan",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/products/option.php"
+            "url": "{{baseUrl}}/api/products/options.php"
           },
           "event": [
             {
@@ -823,7 +1452,7 @@
       ]
     },
     {
-      "name": "05 - Logout",
+      "name": "06 - Logout",
       "item": [
         {
           "name": "Logout admin",

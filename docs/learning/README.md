@@ -30,9 +30,15 @@ Nama file menunjukkan sudah ada pondasi login, API produk/pemasok/penjualan, dan
 
 Source supplier aktif berada di `api/suppliers/` (plural). Endpoint list, detail, create, update, dan status memerlukan sesi dan role `admin`/`apoteker`; mutasi memakai CSRF. Tidak tersedia endpoint delete.
 
-Test berada di `tests/suppliers/` dan mencakup kelima handler, tetapi test create yang bernama duplikasi belum benar-benar mengirim duplikat. Setup test mengosongkan tabel supplier; test create juga mengosongkan sequence. Gunakan hanya database test disposable. Pengujian HTTP memakai collection Postman di `postman/`; pengguna melaporkan 50 pass pada run terakhir.
+Test berada di `tests/suppliers/`. Constraint unik yang terlihat pada database test adalah pasangan `(supplier_phone, supplier_email)`, bukan email tunggal; test update yang hanya menduplikasi email dengan telepon berbeda tidak seharusnya mengharapkan 409. Setup test mengosongkan tabel supplier dan test create juga mengosongkan sequence. Gunakan hanya database test disposable.
 
 ERD supplier belum sepenuhnya cocok dengan kolom yang digunakan handler. Cocokkan dengan struktur database aktual sebelum menjadikan dokumen skema acuan.
+
+## API master products
+
+Endpoint master product saat ini tersedia di `api/products/`: option, list, detail, create, update profil, dan status. Test dipisahkan per endpoint di `tests/products/` dengan helper `ProductEndpointTestCase.php`.
+
+Create product tidak mengubah stok. Stok awal `0.000`, kategori dan bentuk sediaan boleh `NULL`, serta satuan stok harus dipasangkan dengan unit produk dengan faktor konversi `1`. Endpoint purchasing/penerimaan yang nantinya menambah stok belum tersedia. Pengaturan harga/satuan juga perlu ditinjau sebelum membuat alur lanjutan.
 
 ## Teknologi
 
@@ -40,14 +46,14 @@ ERD supplier belum sepenuhnya cocok dengan kolom yang digunakan handler. Cocokka
 | -------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Backend        | PHP murni tanpa framework PHP                     | Tetap gunakan pemisahan file dan fungsi yang mudah diikuti; validasi, otorisasi, dan keamanan ditangani eksplisit.                                                                                                                                                                                                                                       |
 | Runtime lokal  | Laravel Herd untuk Windows                        | Tidak perlu instal PHP terpisah jika Herd menyediakan versi yang dibutuhkan. Atur versi per aplikasi/proyek di Herd.                                                                                                                                                                                                                                     |
-| Versi PHP      | PHP 8.5.12 atau patch keamanan yang lebih baru    | Per 28 Oktober 2026, 8.5.12 adalah rilis keamanan terbaru yang ditemukan. Versi 8.5.12 memperbaiki dua kerentanan kritis. Setelah memilih versi proyek di Herd, verifikasi dari folder proyek dengan `herd php -v`. Jika hasilnya 8.4, ubah versi yang dipin untuk aplikasi di Herd; instalasi PHP manual di PATH tidak otomatis mengganti pilihan Herd. |
+| Versi PHP      | Tentukan versi sesuai kebutuhan project           | Periksa versi CLI dan versi PHP yang dipakai Herd untuk site; keduanya dapat berbeda. |
 | API            | REST dengan JSON                                  | Endpoint dikelompokkan menurut fitur di `api/`. Target berikutnya dapat memakai prefix `/api/v1/` secara konsisten.                                                                                                                                                                                                                                      |
 | Browser        | HTML dan vanilla JavaScript                       | `assets/js/dashboard.js` adalah JavaScript aplikasi; tidak memakai framework JavaScript.                                                                                                                                                                                                                                                                 |
 | CSS            | Tailwind CSS melalui CLI                          | `package.json` saat ini mendeklarasikan Tailwind CLI dan Tailwind `^4.3.3`; hasil build berada di `assets/css/output.css`.                                                                                                                                                                                                                               |
 | Database       | MySQL 8 melalui PDO                               | Ada `config/database.php` dan dokumentasi koneksi. Gunakan parameter query PDO, kredensial dari environment, dan transaksi untuk perubahan stok.                                                                                                                                                                                                         |
 | Dependency PHP | Composer, saat ini memuat `firebase/php-jwt ^7.2` | Ini library JWT, bukan framework. Pertahankan hanya sesuai kebutuhan autentikasi API; untuk POS browser satu origin, sesi server-side biasanya lebih sederhana.                                                                                                                                                                                          |
 
-Sumber versi: [PHP 8.5.12](https://www.php.net/releases/8_5_12.php), [masa dukungan PHP](https://www.php.net/supported-versions.php), dan [Herd untuk Windows](https://herd.laravel.com/windows). Herd dapat mengelola dan memilih beberapa versi PHP; versi yang terpasang di Windows dan versi yang dipakai sebuah proyek Herd adalah dua hal berbeda.
+Herd dapat mengelola beberapa versi PHP; versi CLI dan versi yang dipilih untuk site dapat berbeda.
 
 ## Batas modul
 
@@ -66,7 +72,7 @@ Aplikasi PHP
 └── Purchases (bahan belajar lanjutan)
 ```
 
-Modul pembelian, penerimaan barang, pemasok dan master lanjutan tetap dapat menjadi latihan Anda sesudah alur inti stabil. Jangan menghapus atau mengimpor data SQL sebelum hubungan skemanya dipahami.
+Supplier dan master product sudah mempunyai endpoint. Tahap berikutnya yang terkait stok adalah merancang purchase order dan penerimaan barang, karena stok hanya boleh bertambah dari penerimaan yang sah. Jangan menghapus atau mengimpor data SQL sebelum hubungan skemanya dipahami.
 
 ## Keputusan keamanan yang perlu dipertahankan
 
@@ -89,9 +95,9 @@ Keputusan ini adalah panduan untuk menilai dan mengembangkan implementasi yang a
 | 0. Orientasi (selesai) | Kenali struktur proyek, file konfigurasi, endpoint yang ada, serta skema target                                            | Catat tujuan tiap file sebelum mengubahnya. Jangan membaca atau menyalin rahasia ke dokumentasi.                                 |
 | 1. Runtime dan fondasi | Pilih PHP 8.5.12+ untuk aplikasi di Herd; pahami `index.php`, konfigurasi PDO, environment, dan bentuk respons API         | Pastikan versi CLI dan versi PHP situs Herd sama. Pelajari alur request → validasi → database → response.                        |
 | 2. Login dan otorisasi | Tinjau `auth/login-process.php`, `config/auth.php`, cara sesi/JWT saat ini, dan alur logout                                | Tentukan satu pola untuk web POS; pelajari hash sandi, rotasi sesi, CSRF, rate limit, role checks, serta pengelolaan kunci.      |
-| 3. API master produk   | Rapikan dan lengkapi API kategori, bentuk sediaan, satuan, produk, unit produk, dan harga                                  | Gunakan pola response, validasi, autentikasi dan otorisasi yang sama; pahami konversi unit dan snapshot harga.                   |
+| 3. API master produk   | Tinjau endpoint product yang telah tersedia, relasi kategori/bentuk/satuan, validasi, dan test                             | Pahami konversi unit dan aturan stok nol; catat bagian harga/satuan yang masih perlu dilengkapi sebelum alur penerimaan.         |
 | 4. Sales               | Tinjau endpoint `api/selling.php`; bangun alur keranjang, checkout, pembayaran tunai, riwayat, dan pembatalan terotorisasi | Terapkan transaksi atomik, FEFO, batch/kedaluwarsa, stok cukup, dan ledger. Data stok latihan harus terpisah dari data produksi. |
-| 5. Latihan mandiri     | Supplier, purchase, penerimaan, biaya tambahan, pembayaran supplier, master lain                                           | Supplier sudah memiliki endpoint list, detail, create, update, dan status. Lanjutkan dengan menyelaraskan test dan skema; gunakan pola autentikasi, validasi, transaksi, dan ID yang konsisten. |
+| 5. Latihan mandiri     | Purchase, penerimaan barang, biaya tambahan, pembayaran supplier, master lain                                              | Rancang alur yang konsisten dengan database dan aturan stok; hanya penerimaan terkonfirmasi yang menambah stok.                 |
 
 ## Cara menelusuri proses belajar
 
@@ -108,7 +114,7 @@ Perubahan kode dikerjakan oleh Anda. Dokumen ini memberi urutan dan bahan belaja
 
 ## Catatan skema target
 
-Dokumentasi database proyek menyebut target berisi 22 tabel. SQL `pos_apotek_target.sql` yang Anda lampirkan sebelumnya berisi 24 pernyataan `CREATE TABLE`. Sebelum skema dipakai, cocokkan versi SQL dan dokumentasi agar jumlah tabel serta definisi kolom yang menjadi acuan tidak bertentangan.
+Dokumen rancangan database mencatat 22 tabel, sedangkan dump SQL yang sebelumnya diperiksa berisi 24 pernyataan `CREATE TABLE`. Jumlah ini merujuk versi yang berbeda dan perlu dicocokkan sebelum skema dijadikan acuan implementasi.
 
 Catatan penting dari kedua referensi: ada tabel produk dan unit produk, batch/kedaluwarsa, pergerakan stok, penjualan, pembelian, penerimaan barang, serta usulan harga. Dump juga memuat hash sandi placeholder. Data demo bukan data produksi dan tidak boleh otomatis diimpor.
 

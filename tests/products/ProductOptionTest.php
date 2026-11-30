@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/api/products/option.php';
+require_once dirname(__DIR__, 2) . '/api/products/options.php';
 require_once __DIR__ . '/ProductEndpointTestCase.php';
 
 final class ProductOptionTest extends ProductEndpointTestCase
