@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-if (!defined('APP_WEB_ENTRY')) { http_response_code(404); exit; }
-?>
-<?php
-
-declare(strict_types=1);
+if (!defined('APP_WEB_ENTRY')) {
+    http_response_code(404);
+    exit;
+}
 
 $userRole = $userRole ?? '';
 $page = $page ?? 'dashboard';
