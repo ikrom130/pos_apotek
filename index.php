@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+define('APP_WEB_ENTRY', true);
 define('AUTH_WEB_REQUEST', true);
 require_once __DIR__ . '/auth/bootstrap.php';
 
@@ -42,7 +43,12 @@ if (!is_string($page) || !isset($routes[$page])) {
 
 $route = $routes[$page];
 if (!in_array($userRole, $route['roles'], true)) {
-    renderMessagePage(403, 'Akses ditolak', 'Role Anda tidak memiliki akses ke halaman ini.', $employee, $userRole, $page);
+    $roleLabels = ['admin' => 'Admin', 'apoteker' => 'Apoteker', 'kasir' => 'Kasir'];
+    $pageLabels = ['dashboard' => 'Dashboard', 'employees' => 'Master Pegawai', 'products' => 'Master Produk', 'suppliers' => 'Master Supplier', 'purchases' => 'Pembelian', 'sales' => 'Penjualan'];
+    $roleLabel = $roleLabels[$userRole] ?? 'akun Anda';
+    $requestedPage = $pageLabels[$page] ?? 'halaman ini';
+    $message = 'Role ' . $roleLabel . ' tidak diizinkan membuka ' . $requestedPage . '.';
+    renderMessagePage(403, 'Akses ditolak', $message, $employee, $userRole, $page);
 }
 
 if (!is_file($route['view'])) {

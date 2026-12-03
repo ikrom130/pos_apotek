@@ -12,7 +12,7 @@ function handleRefresh(PDO $authDb, array $authConfig): never
     $rawToken = $_COOKIE['refresh_token'] ?? '';
     if (!is_string($rawToken) || $rawToken === '') {
         authClearCookies();
-        authJson(401, ['status' => 'error', 'message' => 'Sesi tidak berlaku. Silakan login kembali.']);
+        authJson(401, ['status' => 'error', 'message' => 'Sesi sudah berakhir atau tidak dapat diperbarui. Silakan masuk kembali.']);
     }
 
     try {
@@ -35,7 +35,7 @@ function handleRefresh(PDO $authDb, array $authConfig): never
         if (!$row) {
             $authDb->rollBack();
             authClearCookies();
-            authJson(401, ['status' => 'error', 'message' => 'Sesi tidak berlaku. Silakan login kembali.']);
+            authJson(401, ['status' => 'error', 'message' => 'Sesi sudah berakhir atau tidak dapat diperbarui. Silakan masuk kembali.']);
         }
 
         // Token lama yang sudah dipakai dan belum dicabut berarti terulang; cabut seluruh sesi.
@@ -47,13 +47,13 @@ function handleRefresh(PDO $authDb, array $authConfig): never
             authRevokeSession($authDb, (string) $row['session_id'], 'refresh_reuse');
             $authDb->commit();
             authClearCookies();
-            authJson(401, ['status' => 'error', 'message' => 'Sesi tidak berlaku. Silakan login kembali.']);
+            authJson(401, ['status' => 'error', 'message' => 'Sesi sudah berakhir atau tidak dapat diperbarui. Silakan masuk kembali.']);
         }
 
         if ($row['token_revoked_at'] !== null || $row['session_revoked_at'] !== null) {
             $authDb->rollBack();
             authClearCookies();
-            authJson(401, ['status' => 'error', 'message' => 'Sesi tidak berlaku. Silakan login kembali.']);
+            authJson(401, ['status' => 'error', 'message' => 'Sesi sudah berakhir atau tidak dapat diperbarui. Silakan masuk kembali.']);
         }
 
         $now = time();
@@ -76,7 +76,7 @@ function handleRefresh(PDO $authDb, array $authConfig): never
             authRevokeSession($authDb, (string) $row['session_id'], $reason);
             $authDb->commit();
             authClearCookies();
-            authJson(401, ['status' => 'error', 'message' => 'Sesi tidak berlaku. Silakan login kembali.']);
+            authJson(401, ['status' => 'error', 'message' => 'Sesi sudah berakhir atau tidak dapat diperbarui. Silakan masuk kembali.']);
         }
 
         $newRefreshToken = authNewRefreshToken();
