@@ -30,6 +30,13 @@ function authJson(int $status, array $payload): never
         throw new AuthResponseException($status, $payload);
     }
 
+    if (defined('AUTH_WEB_REQUEST') && $status === 401) {
+        http_response_code(302);
+        header('Location: login.php', true, 302);
+        header('Cache-Control: no-store, private');
+        exit;
+    }
+
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, private');
