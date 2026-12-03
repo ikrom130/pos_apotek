@@ -98,7 +98,7 @@
 
     const employee = await refreshSession().catch(() => null);
     if (!employee) {
-      window.location.replace("login.php");
+      window.location.replace("login.php?reason=session");
       return response;
     }
 
