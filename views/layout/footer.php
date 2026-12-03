@@ -12,6 +12,7 @@ if (!defined('APP_WEB_ENTRY')) {
         </div>
     </div>
     <script src="assets/js/dashboard-sidebar.js" defer></script>
+    <script src="assets/js/auth.js" defer></script>
     <script src="assets/js/session.js" defer></script>
 </body>
 </html>

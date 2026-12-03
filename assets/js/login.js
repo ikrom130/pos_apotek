@@ -4,8 +4,15 @@
   const passwordInput = document.getElementById("password");
   const submitButton = document.getElementById("login-submit");
   const message = document.getElementById("login-message");
-  if (!form || !usernameInput || !passwordInput || !submitButton || !message)
-  {
+
+  if (
+    !form ||
+    !usernameInput ||
+    !passwordInput ||
+    !submitButton ||
+    !message ||
+    !window.posAuth
+  ) {
     return;
   }
 
@@ -20,7 +27,7 @@
     message.classList.add("border-red-200", "bg-red-50", "text-red-800");
   }
 
-  async function json(response) {
+  async function readJson(response) {
     try {
       return await response.json();
     } catch {
@@ -28,62 +35,22 @@
     }
   }
 
-  async function getCsrf() {
-    const response = await fetch("auth/csrf-token.php", {
-      credentials: "same-origin",
-      headers: { Accept: "application/json" },
-    });
-    const data = await json(response);
-    if (!response.ok || !data.csrf_token)
-      throw new Error(data.message || "Token keamanan gagal diperoleh.");
-    return data.csrf_token;
-  }
-
-  async function destinationForCurrentEmployee() {
-    const response = await fetch("auth/me.php", {
-      credentials: "same-origin",
-      headers: { Accept: "application/json" },
-    });
-
-    const data = await json(response);
-
-    if (!response.ok || data.status !== "success")
-      throw new Error(data.message || "Sesi tidak berlaku.");
-
-    return data.employee?.employee_role === "kasir"
-      ? "index.php?page=sales"
-      : "index.php?page=dashboard";
-  }
-
-  async function restoreSession() {
-    const csrf = await getCsrf();
-    const response = await fetch("auth/refresh.php", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { Accept: "application/json", "X-CSRF-Token": csrf },
-    });
-
-    if (!response.ok) return false;
-
-    const data = await json(response);
-
-    if (data.status !== "success") return false;
-
-    window.location.replace(await destinationForCurrentEmployee());
-    return true;
-  }
-
-  const restoreReady = restoreSession().catch(() => false);
+  const restoreReady = window.posAuth
+    .restoreSession()
+    .then((employee) => {
+      if (!employee) return false;
+      window.location.replace(window.posAuth.landingPage(employee));
+      return true;
+    })
+    .catch(() => false);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-
     if (await restoreReady) return;
-
     message.classList.add("hidden");
+
     const username = usernameInput.value.trim();
     const password = passwordInput.value;
-
     if (!username || !password) {
       showMessage("Username dan kata sandi wajib diisi.");
       return;
@@ -92,7 +59,7 @@
     submitButton.disabled = true;
     submitButton.textContent = "Memeriksa...";
     try {
-      const csrf = await getCsrf();
+      const csrf = await window.posAuth.getCsrfToken();
       const response = await fetch("auth/login-process.php", {
         method: "POST",
         credentials: "same-origin",
@@ -103,17 +70,11 @@
         },
         body: JSON.stringify({ username, password }),
       });
-
-      const data = await json(response);
-
-      if (!response.ok || data.status !== "success")
+      const data = await readJson(response);
+      if (!response.ok || data.status !== "success") {
         throw new Error(data.message || "Login gagal.");
-
-      window.location.replace(
-        data.employee?.employee_role === "kasir"
-          ? "index.php?page=sales"
-          : "index.php?page=dashboard",
-      );
+      }
+      window.location.replace(window.posAuth.landingPage(data.employee));
     } catch (error) {
       showMessage(error instanceof Error ? error.message : "Login gagal.");
       submitButton.disabled = false;

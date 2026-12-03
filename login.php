@@ -63,6 +63,7 @@ $pageTitle = 'Masuk | POS Apotek';
         </section>
     </main>
 
+    <script src="assets/js/auth.js" defer></script>
     <script src="assets/js/login.js" defer></script>
 </body>
 </html>
