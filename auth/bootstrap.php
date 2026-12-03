@@ -30,6 +30,13 @@ function authJson(int $status, array $payload): never
         throw new AuthResponseException($status, $payload);
     }
 
+    if (defined('AUTH_WEB_REQUEST') && $status === 401) {
+        http_response_code(302);
+        header('Location: login.php?reason=session', true, 302);
+        header('Cache-Control: no-store, private');
+        exit;
+    }
+
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, private');
@@ -83,7 +90,7 @@ function authRequireCsrf(): void
         !is_string($headerToken) || $headerToken === '' ||
         !hash_equals($cookieToken, $headerToken)
     ) {
-        authJson(403, ['status' => 'error', 'message' => 'Permintaan tidak lolos pemeriksaan keamanan.']);
+        authJson(403, ['status' => 'error', 'message' => 'Token keamanan tidak valid atau kedaluwarsa, atau asal permintaan tidak sesuai. Muat ulang halaman lalu coba lagi.']);
     }
 }
 
@@ -291,13 +298,13 @@ function authRequireEmployee(): array
     global $authDb, $authConfig;
     $token = $_COOKIE['access_token'] ?? '';
     if (!is_string($token) || $token === '') {
-        authJson(401, ['status' => 'error', 'message' => 'Autentikasi diperlukan.']);
+        authJson(401, ['status' => 'error', 'message' => 'Anda belum masuk atau sesi login telah berakhir. Silakan masuk kembali.']);
     }
 
     try {
         $claims = authDecodeAccessToken($token);
     } catch (Throwable) {
-        authJson(401, ['status' => 'error', 'message' => 'Autentikasi diperlukan.']);
+        authJson(401, ['status' => 'error', 'message' => 'Anda belum masuk atau sesi login telah berakhir. Silakan masuk kembali.']);
     }
 
     if (
@@ -306,7 +313,7 @@ function authRequireEmployee(): array
         !is_string($claims->sub ?? null) || $claims->sub === '' ||
         !is_string($claims->sid ?? null) || $claims->sid === ''
     ) {
-        authJson(401, ['status' => 'error', 'message' => 'Autentikasi diperlukan.']);
+        authJson(401, ['status' => 'error', 'message' => 'Anda belum masuk atau sesi login telah berakhir. Silakan masuk kembali.']);
     }
 
     try {
@@ -322,14 +329,14 @@ function authRequireEmployee(): array
         $stmt->execute([$claims->sid, $claims->sub]);
         $employee = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$employee) {
-            authJson(401, ['status' => 'error', 'message' => 'Autentikasi diperlukan.']);
+            authJson(401, ['status' => 'error', 'message' => 'Anda belum masuk atau sesi login telah berakhir. Silakan masuk kembali.']);
         }
 
         $absoluteExpiry = authUtcEpoch((string) $employee['absolute_expires_at']);
         $lastSeen = authUtcEpoch($employee['last_seen_at'] === null ? null : (string) $employee['last_seen_at']);
         $reason = null;
         if ($employee['revoked_at'] !== null) {
-            authJson(401, ['status' => 'error', 'message' => 'Autentikasi diperlukan.']);
+            authJson(401, ['status' => 'error', 'message' => 'Anda belum masuk atau sesi login telah berakhir. Silakan masuk kembali.']);
         } elseif ($absoluteExpiry === null || $absoluteExpiry <= time()) {
             $reason = 'absolute_expired';
         } elseif ($lastSeen === null || $lastSeen < time() - $authConfig['idle_ttl']) {
@@ -340,7 +347,7 @@ function authRequireEmployee(): array
 
         if ($reason !== null) {
             authRevokeSession($authDb, (string) $employee['session_id'], $reason);
-            authJson(401, ['status' => 'error', 'message' => 'Autentikasi diperlukan.']);
+            authJson(401, ['status' => 'error', 'message' => 'Anda belum masuk atau sesi login telah berakhir. Silakan masuk kembali.']);
         }
 
         $touch = $authDb->prepare(
@@ -358,6 +365,6 @@ function authRequireEmployee(): array
         throw $e;
     } catch (Throwable $error) {
         error_log('Autentikasi gagal diproses: ' . $error->getMessage());
-        authJson(500, ['status' => 'error', 'message' => 'Terjadi kesalahan server.']);
+        authJson(500, ['status' => 'error', 'message' => 'Autentikasi tidak dapat diproses saat ini. Coba lagi beberapa saat.']);
     }
 }

@@ -2,102 +2,60 @@
 
 declare(strict_types=1);
 
+define('APP_WEB_ENTRY', true);
+define('AUTH_WEB_REQUEST', true);
 require_once __DIR__ . '/auth/bootstrap.php';
 
-// Memvalidasi access token dan sesi aktif.
-// Catatan: authRequireEmployee() mengirim respons JSON 401 jika pengguna
-// belum login atau sesinya tidak valid.
 $employee = authRequireEmployee();
 $userRole = $employee['employee_role'];
-
-$routes = [
-    'dashboard' => [
-        'title' => 'Dashboard | POS Apotek',
-        'view' => __DIR__ . '/views/dashboard/content.php',
-        'roles' => ['admin', 'apoteker'],
-    ],
-    'employees' => [
-        'title' => 'Master Pegawai | POS Apotek',
-        'view' => __DIR__ . '/views/employees/content.php',
-        'roles' => ['admin'],
-    ],
-    'products' => [
-        'title' => 'Master Produk | POS Apotek',
-        'view' => __DIR__ . '/views/products/content.php',
-        'roles' => ['admin', 'apoteker'],
-    ],
-    'suppliers' => [
-        'title' => 'Master Supplier | POS Apotek',
-        'view' => __DIR__ . '/views/suppliers/content.php',
-        'roles' => ['admin', 'apoteker'],
-    ],
-    'purchases' => [
-        'title' => 'Pembelian | POS Apotek',
-        'view' => __DIR__ . '/views/purchases/content.php',
-        'roles' => ['admin', 'apoteker'],
-    ],
-    'sales' => [
-        'title' => 'Penjualan | POS Apotek',
-        'view' => __DIR__ . '/views/sales/content.php',
-        'roles' => ['admin', 'kasir'],
-    ],
-];
-
 $page = $_GET['page'] ?? 'dashboard';
 
-if (!is_string($page) || !isset($routes[$page])) {
-    http_response_code(404);
-    $pageTitle = 'Halaman Tidak Ditemukan | POS Apotek';
+$routes = [
+    'dashboard' => ['title' => 'Dashboard | POS Apotek', 'view' => __DIR__ . '/views/dashboard/content.php', 'roles' => ['admin', 'apoteker']],
+    'employees' => ['title' => 'Master Pegawai | POS Apotek', 'view' => __DIR__ . '/views/employees/content.php', 'roles' => ['admin']],
+    'products' => ['title' => 'Master Produk | POS Apotek', 'view' => __DIR__ . '/views/products/content.php', 'roles' => ['admin', 'apoteker']],
+    'suppliers' => ['title' => 'Master Supplier | POS Apotek', 'view' => __DIR__ . '/views/suppliers/content.php', 'roles' => ['admin', 'apoteker']],
+    'purchases' => ['title' => 'Pembelian | POS Apotek', 'view' => __DIR__ . '/views/purchases/content.php', 'roles' => ['admin', 'apoteker']],
+    'sales' => ['title' => 'Penjualan | POS Apotek', 'view' => __DIR__ . '/views/sales/content.php', 'roles' => ['admin', 'kasir']],
+];
+
+function renderMessagePage(int $status, string $title, string $message, array $employee, string $userRole, string $page): never
+{
+    http_response_code($status);
+    $pageTitle = $title;
     require __DIR__ . '/views/layout/header.php';
     ?>
     <section class="rounded-2xl border border-slate-200 bg-white p-6">
-        <h1 class="text-xl font-bold text-slate-900">Halaman tidak ditemukan</h1>
-        <p class="mt-2 text-sm text-slate-600">
-            Halaman yang diminta tidak tersedia.
-        </p>
+        <h1 class="text-xl font-bold text-slate-900"><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+        <p class="mt-2 text-sm text-slate-600"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php if ($status === 403): ?>
+            <a class="mt-4 inline-flex text-sm font-semibold text-emerald-700" href="index.php">Kembali ke halaman utama</a>
+        <?php endif; ?>
     </section>
     <?php
     require __DIR__ . '/views/layout/footer.php';
     exit;
+}
+
+if (!is_string($page) || !isset($routes[$page])) {
+    renderMessagePage(404, 'Halaman tidak ditemukan', 'Halaman yang diminta tidak tersedia.', $employee, $userRole, '');
 }
 
 $route = $routes[$page];
-
 if (!in_array($userRole, $route['roles'], true)) {
-    http_response_code(403);
-    $pageTitle = 'Akses Ditolak | POS Apotek';
-    require __DIR__ . '/views/layout/header.php';
-    ?>
-    <section class="rounded-2xl border border-amber-200 bg-amber-50 p-6">
-        <h1 class="text-xl font-bold text-amber-900">Akses ditolak</h1>
-        <p class="mt-2 text-sm text-amber-800">
-            Role Anda tidak memiliki akses ke halaman ini.
-        </p>
-    </section>
-    <?php
-    require __DIR__ . '/views/layout/footer.php';
-    exit;
+    $roleLabels = ['admin' => 'Admin', 'apoteker' => 'Apoteker', 'kasir' => 'Kasir'];
+    $pageLabels = ['dashboard' => 'Dashboard', 'employees' => 'Master Pegawai', 'products' => 'Master Produk', 'suppliers' => 'Master Supplier', 'purchases' => 'Pembelian', 'sales' => 'Penjualan'];
+    $roleLabel = $roleLabels[$userRole] ?? 'akun Anda';
+    $requestedPage = $pageLabels[$page] ?? 'halaman ini';
+    $message = 'Role ' . $roleLabel . ' tidak diizinkan membuka ' . $requestedPage . '.';
+    renderMessagePage(403, 'Akses ditolak', $message, $employee, $userRole, $page);
 }
 
 if (!is_file($route['view'])) {
-    http_response_code(404);
-    $pageTitle = 'Halaman Belum Tersedia | POS Apotek';
-    require __DIR__ . '/views/layout/header.php';
-    ?>
-    <section class="rounded-2xl border border-slate-200 bg-white p-6">
-        <h1 class="text-xl font-bold text-slate-900">Halaman belum tersedia</h1>
-        <p class="mt-2 text-sm text-slate-600">
-            Endpoint data untuk fitur ini mungkin sudah tersedia, tetapi konten
-            halaman web-nya belum dibuat.
-        </p>
-    </section>
-    <?php
-    require __DIR__ . '/views/layout/footer.php';
-    exit;
+    renderMessagePage(404, 'Halaman belum tersedia', 'Konten web untuk fitur ini belum dibuat.', $employee, $userRole, $page);
 }
 
 $pageTitle = $route['title'];
-
 require __DIR__ . '/views/layout/header.php';
 require $route['view'];
 require __DIR__ . '/views/layout/footer.php';

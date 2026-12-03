@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
-$userRole = $userRole ?? '';
-?>
+if (!defined('APP_WEB_ENTRY'))
+{
+    http_response_code(404);
+    exit;
+}
 
+?>
 <section aria-labelledby="page-title">
     <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>

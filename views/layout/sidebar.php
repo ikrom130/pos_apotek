@@ -2,6 +2,12 @@
 
 declare(strict_types=1);
 
+if (!defined('APP_WEB_ENTRY')) { http_response_code(404); exit; }
+?>
+<?php
+
+declare(strict_types=1);
+
 $userRole = $userRole ?? '';
 $page = $page ?? 'dashboard';
 
@@ -156,4 +162,5 @@ $roleInitials = [
     </div>
 </aside>
 
-<div id="sidebar-overlay" class="fixed inset-0 z-30 hidden bg-slate-900/40 lg:hidden" aria-hidden="true"></div>
+<div id="sidebar-overlay" class="fixed inset-0 z-30 hidden bg-slate-900/40 lg:hidden" aria-hidden="true">
+</div>
