@@ -244,11 +244,16 @@
     };
   }
 
-  function makeButton(label, action, className = "") {
+  function makeButton(label, action, className = "", disabled = false) {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.action = action;
-    button.className = `inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold shadow-2xs transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 active:scale-[0.97] ${className || "text-slate-700"}`;
+    button.disabled = disabled;
+    button.className = `inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold shadow-2xs transition-all duration-150 ${
+      disabled
+        ? "cursor-not-allowed opacity-45 text-slate-400"
+        : `cursor-pointer hover:border-slate-300 hover:bg-slate-50 active:scale-[0.97] ${className || "text-slate-700"}`
+    }`;
     button.textContent = label;
     return button;
   }
@@ -271,21 +276,55 @@
     return badge;
   }
 
-  function createStatusBadge(isActive) {
-    const badge = document.createElement("span");
-    const dot = document.createElement("span");
-    if (isActive) {
-      badge.className =
-        "inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20";
-      dot.className = "h-1.5 w-1.5 rounded-full bg-emerald-500";
-      badge.append(dot, "Aktif");
-    } else {
-      badge.className =
-        "inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-500/20";
-      dot.className = "h-1.5 w-1.5 rounded-full bg-slate-400";
-      badge.append(dot, "Nonaktif");
+  function createStatusSwitch(employee, isSelf) {
+    const isActive = Number(employee.is_active) === 1;
+    const wrapper = document.createElement("div");
+    wrapper.className = "inline-flex items-center justify-end gap-2.5";
+
+    const labelText = document.createElement("span");
+    labelText.className = isActive
+      ? "text-xs font-semibold text-emerald-700"
+      : "text-xs font-medium text-slate-500";
+    labelText.textContent = isActive ? "Aktif" : "Nonaktif";
+
+    const toggleButton = document.createElement("button");
+    toggleButton.type = "button";
+    toggleButton.role = "switch";
+    toggleButton.dataset.action = "toggle";
+    toggleButton.dataset.id = employee.employee_id;
+    toggleButton.dataset.name = employee.employee_name || employee.employee_id;
+    toggleButton.dataset.active = String(isActive ? 0 : 1);
+    toggleButton.setAttribute("aria-checked", String(isActive));
+    toggleButton.setAttribute(
+      "aria-label",
+      isSelf
+        ? `Status akun ${employee.employee_name || "Anda"} tidak dapat diubah`
+        : `${isActive ? "Nonaktifkan" : "Aktifkan"} akun ${employee.employee_name || employee.employee_id}`,
+    );
+    toggleButton.disabled = isSelf;
+
+    if (isSelf) {
+      toggleButton.title =
+        "Akun admin yang sedang digunakan tidak dapat dinonaktifkan";
     }
-    return badge;
+
+    toggleButton.className = `relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
+      isSelf
+        ? "cursor-not-allowed opacity-45 bg-emerald-600"
+        : isActive
+          ? "cursor-pointer bg-emerald-600 hover:bg-emerald-700"
+          : "cursor-pointer bg-slate-200 hover:bg-slate-300"
+    }`;
+
+    const thumb = document.createElement("span");
+    thumb.setAttribute("aria-hidden", "true");
+    thumb.className = `pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${
+      isActive ? "translate-x-5" : "translate-x-0"
+    }`;
+
+    toggleButton.append(thumb);
+    wrapper.append(labelText, toggleButton);
+    return wrapper;
   }
 
   function renderSkeletonRows(count = 4) {
@@ -310,13 +349,12 @@
 
       const cell4 = document.createElement("td");
       cell4.className = "py-4 pr-4";
-      cell4.innerHTML =
-        '<div class="h-5 w-16 rounded-full bg-slate-200/70"></div>';
+      cell4.innerHTML = '<div class="h-7 w-44 rounded-lg bg-slate-100"></div>';
 
       const cell5 = document.createElement("td");
       cell5.className = "py-4 pl-4 pr-6 text-right";
       cell5.innerHTML =
-        '<div class="ml-auto h-7 w-40 rounded-lg bg-slate-100"></div>';
+        '<div class="ml-auto h-6 w-20 rounded-full bg-slate-200/70"></div>';
 
       row.append(cell1, cell2, cell3, cell4, cell5);
       list.append(row);
@@ -339,6 +377,7 @@
   function renderEmployees(rows) {
     list.replaceChildren();
     for (const employee of rows) {
+      const isSelf = employee.employee_id === currentId;
       const row = document.createElement("tr");
       row.className = "transition-colors duration-150 hover:bg-slate-50/90";
 
@@ -353,7 +392,7 @@
       nameText.textContent = String(employee.employee_name ?? "—");
       nameLine.append(nameText);
 
-      if (employee.employee_id === currentId) {
+      if (isSelf) {
         const selfTag = document.createElement("span");
         selfTag.className =
           "rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20";
@@ -380,41 +419,32 @@
       roleCell.className = "whitespace-nowrap py-3.5 pr-4";
       roleCell.append(createRoleBadge(employee.employee_role));
 
-      const statusCell = document.createElement("td");
-      statusCell.className = "whitespace-nowrap py-3.5 pr-4";
-      statusCell.append(createStatusBadge(Number(employee.is_active) === 1));
-
-      const actions = document.createElement("td");
-      actions.className = "whitespace-nowrap py-3.5 pl-4 pr-6 text-right";
+      const actionsCell = document.createElement("td");
+      actionsCell.className = "whitespace-nowrap py-3.5 pr-4";
       const group = document.createElement("div");
-      group.className = "inline-flex flex-wrap justify-end gap-1.5";
+      group.className = "inline-flex items-center gap-1.5";
+
       const detail = makeButton("Detail", "detail");
       detail.dataset.id = employee.employee_id;
+
       const edit = makeButton("Ubah", "edit");
       edit.dataset.id = employee.employee_id;
-      group.append(detail, edit);
 
-      if (employee.employee_id !== currentId) {
-        const active = Number(employee.is_active) === 1;
-        const toggle = makeButton(
-          active ? "Nonaktifkan" : "Aktifkan",
-          "toggle",
-          active
-            ? "text-amber-800 hover:border-amber-200 hover:bg-amber-50/70"
-            : "text-emerald-800 hover:border-emerald-200 hover:bg-emerald-50/70",
-        );
-        toggle.dataset.id = employee.employee_id;
-        toggle.dataset.name = employee.employee_name || employee.employee_id;
-        toggle.dataset.active = String(active ? 0 : 1);
-
-        const reset = makeButton("Reset sandi", "password");
-        reset.dataset.id = employee.employee_id;
-        reset.dataset.name = employee.employee_name;
-        group.append(toggle, reset);
+      const reset = makeButton("Reset sandi", "password", "", isSelf);
+      reset.dataset.id = employee.employee_id;
+      reset.dataset.name = employee.employee_name;
+      if (isSelf) {
+        reset.title = "Tidak bisa reset sandi untuk akun admin yan login";
       }
 
-      actions.append(group);
-      row.append(identityCell, usernameCell, roleCell, statusCell, actions);
+      group.append(detail, edit, reset);
+      actionsCell.append(group);
+
+      const statusCell = document.createElement("td");
+      statusCell.className = "whitespace-nowrap py-3.5 pl-4 pr-6 text-right";
+      statusCell.append(createStatusSwitch(employee, isSelf));
+
+      row.append(identityCell, usernameCell, roleCell, actionsCell, statusCell);
       list.append(row);
     }
   }
@@ -587,6 +617,7 @@
   }
 
   async function toggleStatus(button) {
+    if (button.disabled || button.dataset.id === currentId) return;
     const active = button.dataset.active === "1";
     const targetName = button.dataset.name || button.dataset.id;
     const confirmed = await askConfirm({
@@ -625,6 +656,7 @@
   }
 
   function openPassword(button) {
+    if (button.disabled || button.dataset.id === currentId) return;
     passwordForm.reset();
     passwordTargetId.value = button.dataset.id;
     passwordTarget.textContent = `Pegawai: ${button.dataset.name} (${formatShortId(button.dataset.id)})`;
@@ -722,7 +754,7 @@
   nextButton.addEventListener("click", () => loadEmployees(page + 1));
   list.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-action]");
-    if (!button) return;
+    if (!button || button.disabled) return;
     if (button.dataset.action === "detail") openDetail(button.dataset.id);
     if (button.dataset.action === "edit") openEdit(button.dataset.id);
     if (button.dataset.action === "toggle") toggleStatus(button);

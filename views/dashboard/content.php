@@ -18,7 +18,7 @@ if (!defined('APP_WEB_ENTRY'))
         </div>
 
         <?php if (in_array($userRole, ['admin', 'kasir'], true)): ?>
-            <a href="index.php?page=sales" class="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700">
+            <a href="index.php?page=sales" data-tooltip="Buat transaksi penjualan baru" data-tooltip-placement="left" class="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-4">
                     <path d="M12 5v14M5 12h14"/>
                 </svg>
@@ -131,28 +131,28 @@ if (!defined('APP_WEB_ENTRY'))
 
             <div class="mt-4 space-y-2">
                 <?php if (in_array($userRole, ['admin', 'apoteker'], true)): ?>
-                    <a href="index.php?page=products" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
+                    <a href="index.php?page=products" data-tooltip="Buka Master Produk" data-tooltip-placement="left" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
                         <span>Kelola produk</span><span aria-hidden="true">→</span>
                     </a>
-                    <a href="index.php?page=suppliers" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
+                    <a href="index.php?page=suppliers" data-tooltip="Buka Master Supplier" data-tooltip-placement="left" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
                         <span>Data supplier</span><span aria-hidden="true">→</span>
                     </a>
                 <?php endif; ?>
 
                 <?php if ($userRole === 'admin'): ?>
-                    <a href="index.php?page=employees" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
+                    <a href="index.php?page=employees" data-tooltip="Kelola akun & akses pegawai" data-tooltip-placement="left" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
                         <span>Data pegawai</span><span aria-hidden="true">→</span>
                     </a>
                 <?php endif; ?>
 
                 <?php if (in_array($userRole, ['admin', 'apoteker'], true)): ?>
-                    <a href="index.php?page=purchases" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
+                    <a href="index.php?page=purchases" data-tooltip="Catat pembelian stok" data-tooltip-placement="left" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
                         <span>Halaman pembelian</span><span aria-hidden="true">→</span>
                     </a>
                 <?php endif; ?>
 
                 <?php if (in_array($userRole, ['admin', 'kasir'], true)): ?>
-                    <a href="index.php?page=sales" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
+                    <a href="index.php?page=sales" data-tooltip="Buka kasir penjualan" data-tooltip-placement="left" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
                         <span>Halaman penjualan</span><span aria-hidden="true">→</span>
                     </a>
                 <?php endif; ?>
@@ -160,5 +160,7 @@ if (!defined('APP_WEB_ENTRY'))
         </section>
     </div>
 
-    <footer class="py-6 text-center text-xs text-slate-400">POS Apotek</footer>
+    <footer class="py-6 text-center text-xs text-slate-400">
+        <span data-tooltip="Sistem POS Apotek" data-tooltip-placement="top">POS Apotek</span>
+    </footer>
 </section>

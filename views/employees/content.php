@@ -119,14 +119,14 @@ $currentEmployeeId = (string)($employee['employee_id'] ?? '');
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[780px] text-left text-sm">
+            <table class="w-full min-w-[860px] text-left text-sm">
                 <thead class="border-b border-slate-200/80 bg-slate-50/50 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     <tr>
                         <th class="py-3.5 pl-6 pr-4">Pegawai &amp; ID</th>
                         <th class="py-3.5 pr-4">Username</th>
                         <th class="py-3.5 pr-4">Role</th>
-                        <th class="py-3.5 pr-4">Status</th>
-                        <th class="py-3.5 pl-4 pr-6 text-right">Aksi</th>
+                        <th class="py-3.5 pr-4">Aksi</th>
+                        <th class="py-3.5 pl-4 pr-6 text-right">Status akun</th>
                     </tr>
                 </thead>
                 <tbody id="employee-list" class="divide-y divide-slate-100 bg-white"></tbody>
