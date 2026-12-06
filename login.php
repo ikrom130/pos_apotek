@@ -11,10 +11,11 @@ $pageTitle = 'Masuk | POS Apotek';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="assets/css/output.css">
+    <link rel="stylesheet" href="assets/css/tooltip.css">
 </head>
-<body class="min-h-dvh bg-linaer-to-br from-slate-50 via-emerald-50/40 to-slate-100 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+<body class="min-h-dvh bg-linear-to-br from-slate-50 via-emerald-50/40 to-slate-100 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
     <!-- Loading State saat mengecek sesi aktif -->
-    <div id="session-loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-50/90 backdrop-blur-sm transition-opacity duration-300">
+    <div id="session-loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-50/90 backdrop-blur-xs transition-opacity duration-300">
         <svg class="size-7 animate-spin text-emerald-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -26,12 +27,12 @@ $pageTitle = 'Masuk | POS Apotek';
         <section class="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-xl shadow-slate-200/50 backdrop-blur-md sm:p-7" aria-labelledby="login-title">
             <!-- Header Brand -->
             <div class="mb-5 text-center">
-                <div class="mx-auto mb-2.5 flex size-10 items-center justify-center rounded-xl bg-linear-to-tr from-emerald-600 to-teal-500 text-white shadow-sm shadow-emerald-600/20" aria-hidden="true">
+                <div class="mx-auto mb-2.5 flex size-10 items-center justify-center rounded-xl bg-linear-to-tr from-emerald-600 to-teal-500 text-white shadow-xs" aria-hidden="true">
                     <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
                 </div>
-                <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+                <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-emerald-700 ring-1 ring-emerald-600/20 ring-inset">
                     POS APOTEK
                 </span>
                 <h1 id="login-title" class="mt-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Masuk ke akun Anda</h1>
@@ -59,7 +60,7 @@ $pageTitle = 'Masuk | POS Apotek';
                             required
                             maxlength="50"
                             placeholder="Contoh: kasir.andi"
-                            class="h-10 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-500/10 sm:h-11"
+                            class="h-10 w-full rounded-xl border border-slate-200 bg-white pr-3.5 pl-10 text-sm text-slate-900 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15 sm:h-11"
                         >
                     </div>
                 </div>
@@ -82,25 +83,16 @@ $pageTitle = 'Masuk | POS Apotek';
                             autocomplete="current-password"
                             required
                             placeholder="••••••••"
-                            class="h-10 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-11 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-500/10 sm:h-11"
+                            class="h-10 w-full rounded-xl border border-slate-200 bg-white pr-11 pl-10 text-sm text-slate-900 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15 sm:h-11"
                         >
                         <button
                             type="button"
                             id="toggle-password"
                             aria-label="Tampilkan kata sandi"
                             data-tooltip="Tampilkan kata sandi"
-                            class="group/tip absolute inset-y-0 right-1.5 my-auto flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:bg-slate-100 focus-visible:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600"
+                            data-tooltip-placement="top"
+                            class="absolute inset-y-0 right-1.5 my-auto flex size-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:bg-slate-100 focus-visible:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600"
                         >
-                            <!-- Tooltip -->
-                            <span
-                                id="password-tooltip"
-                                role="tooltip"
-                                class="pointer-events-none invisible absolute -top-9 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-md transition-all duration-150 group-hover/tip:visible group-hover/tip:opacity-100 group-focus-visible/tip:visible group-focus-visible/tip:opacity-100"
-                            >
-                                Tampilkan kata sandi
-                                <span class="absolute -bottom-1 left-1/2 size-2 -translate-x-1/2 rotate-45 bg-slate-900" aria-hidden="true"></span>
-                            </span>
-
                             <!-- Icon Eye -->
                             <svg id="eye-open" class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
@@ -115,7 +107,7 @@ $pageTitle = 'Masuk | POS Apotek';
                 </div>
 
                 <!-- Alert Message -->
-                <div id="login-message" class="hidden flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition-all" role="alert" aria-live="polite">
+                <div id="login-message" class="hidden items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition-all" role="alert" aria-live="polite">
                     <svg class="mt-0.5 size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                     </svg>
@@ -125,7 +117,7 @@ $pageTitle = 'Masuk | POS Apotek';
                 <button
                     id="login-submit"
                     type="submit"
-                    class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition-all hover:bg-emerald-700 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-wait disabled:opacity-70 sm:h-11"
+                    class="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 active:scale-[0.99] disabled:cursor-wait disabled:opacity-70 sm:h-11"
                 >
                     <svg id="submit-spinner" class="hidden size-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -142,6 +134,7 @@ $pageTitle = 'Masuk | POS Apotek';
         </p>
     </main>
 
+    <script src="assets/js/tooltip.js" defer></script>
     <script src="assets/js/auth.js" defer></script>
     <script src="assets/js/login.js" defer></script>
 </body>

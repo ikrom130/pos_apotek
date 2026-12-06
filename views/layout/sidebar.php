@@ -69,7 +69,7 @@ $roleInitials = [
 <aside
     id="sidebar"
     data-collapsed="false"
-    class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white transition-[width,transform] duration-200 ease-out lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 lg:w-64"
+    class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white transition-[width,transform] duration-200 ease-out lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:translate-x-0"
 >
     <div id="sidebar-brand" class="flex h-16 shrink-0 items-center gap-3 border-b border-slate-100 px-5 text-sm font-extrabold tracking-wide text-slate-900">
         <a
@@ -97,7 +97,7 @@ $roleInitials = [
             aria-expanded="true"
             data-tooltip="Ciutkan sidebar"
             data-tooltip-placement="bottom"
-            class="ml-auto hidden size-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-600 lg:grid"
+            class="ml-auto hidden size-9 cursor-pointer place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 lg:grid"
         >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5">
                 <rect x="3" y="3" width="18" height="18" rx="3"/>
@@ -111,7 +111,7 @@ $roleInitials = [
             aria-label="Tutup sidebar"
             aria-controls="sidebar"
             aria-expanded="true"
-            class="ml-auto grid size-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-600 lg:hidden"
+            class="ml-auto grid size-9 cursor-pointer place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 lg:hidden"
         >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-5">
                 <path d="m18 6-12 12M6 6l12 12"/>
@@ -121,7 +121,7 @@ $roleInitials = [
 
     <nav class="flex-1 space-y-1 px-3 py-6" aria-label="Navigasi utama">
         <?php foreach ($sidebarGroups as $group => $items): ?>
-            <p data-sidebar-label class="px-3 pb-2 pt-4 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            <p data-sidebar-label class="px-3 pt-4 pb-2 text-[10px] font-bold tracking-widest text-slate-400 uppercase">
                 <?= htmlspecialchars(ucfirst($group), ENT_QUOTES, 'UTF-8') ?>
             </p>
 
@@ -136,7 +136,7 @@ $roleInitials = [
                     href="<?= htmlspecialchars('index.php?page=' . $item['page'], ENT_QUOTES, 'UTF-8') ?>"
                     aria-label="<?= htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8') ?>"
                     <?= $isActive ? 'aria-current="page"' : '' ?>
-                    class="sidebar-link group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium focus-visible:bg-emerald-50 focus-visible:text-emerald-800 lg:justify-start <?= $linkClass ?>"
+                    class="sidebar-link group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:bg-emerald-50 focus-visible:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 lg:justify-start <?= $linkClass ?>"
                 >
                     <?= $item['icon'] ?>
                     <span data-sidebar-label><?= htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8') ?></span>
@@ -163,5 +163,5 @@ $roleInitials = [
     </div>
 </aside>
 
-<div id="sidebar-overlay" class="fixed inset-0 z-30 hidden bg-slate-900/40 lg:hidden" aria-hidden="true">
+<div id="sidebar-overlay" class="fixed inset-0 z-30 hidden bg-slate-900/40 backdrop-blur-2xs lg:hidden" aria-hidden="true">
 </div>
