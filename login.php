@@ -12,7 +12,7 @@ $pageTitle = 'Masuk | POS Apotek';
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="assets/css/output.css">
 </head>
-<body class="min-h-dvh bg-gradient-to-br from-slate-50 via-emerald-50/40 to-slate-100 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+<body class="min-h-dvh bg-linaer-to-br from-slate-50 via-emerald-50/40 to-slate-100 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
     <!-- Loading State saat mengecek sesi aktif -->
     <div id="session-loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-50/90 backdrop-blur-sm transition-opacity duration-300">
         <svg class="size-7 animate-spin text-emerald-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -26,7 +26,7 @@ $pageTitle = 'Masuk | POS Apotek';
         <section class="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-xl shadow-slate-200/50 backdrop-blur-md sm:p-7" aria-labelledby="login-title">
             <!-- Header Brand -->
             <div class="mb-5 text-center">
-                <div class="mx-auto mb-2.5 flex size-10 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-sm shadow-emerald-600/20" aria-hidden="true">
+                <div class="mx-auto mb-2.5 flex size-10 items-center justify-center rounded-xl bg-linear-to-tr from-emerald-600 to-teal-500 text-white shadow-sm shadow-emerald-600/20" aria-hidden="true">
                     <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>

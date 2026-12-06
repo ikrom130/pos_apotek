@@ -61,7 +61,7 @@ $currentEmployeeId = (string)($employee['employee_id'] ?? '');
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[860px] text-left text-sm">
+            <table class="w-full min-w-215 text-left text-sm">
                 <thead class="border-b border-slate-200/80 bg-slate-50/50 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     <tr>
                         <th class="py-3.5 pl-6 pr-4">Pegawai &amp; ID</th>

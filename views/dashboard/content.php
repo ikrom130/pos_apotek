@@ -92,7 +92,7 @@ if (!defined('APP_WEB_ENTRY'))
             </div>
 
             <div class="mt-5 overflow-x-auto">
-                <table class="w-full min-w-[520px] text-left text-sm">
+                <table class="w-full min-w-130 text-left text-sm">
                     <thead class="text-xs text-slate-400">
                         <tr>
                             <th class="pb-3 font-medium">Aktivitas</th>
