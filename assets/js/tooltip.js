@@ -9,8 +9,6 @@
   document.body.append(globalTooltip);
 
   let activeTarget = null;
-  let activeSidebarTooltip = null;
-  let activeSidebarAnchor = null;
 
   function clamp(value, min, max) {
     if (max < min) return min;
@@ -26,26 +24,18 @@
       top: () => ({
         left: anchorRect.left + anchorRect.width / 2 - boxRect.width / 2,
         top: anchorRect.top - boxRect.height - gap,
-        offsetX: 0,
-        offsetY: 4,
       }),
       bottom: () => ({
         left: anchorRect.left + anchorRect.width / 2 - boxRect.width / 2,
         top: anchorRect.bottom + gap,
-        offsetX: 0,
-        offsetY: -4,
       }),
       right: () => ({
         left: anchorRect.right + gap,
         top: anchorRect.top + anchorRect.height / 2 - boxRect.height / 2,
-        offsetX: -4,
-        offsetY: 0,
       }),
       left: () => ({
         left: anchorRect.left - boxRect.width - gap,
         top: anchorRect.top + anchorRect.height / 2 - boxRect.height / 2,
-        offsetX: 4,
-        offsetY: 0,
       }),
     };
 
@@ -87,7 +77,6 @@
     box.style.left = `${Math.round(finalLeft)}px`;
     box.style.top = `${Math.round(finalTop)}px`;
     box.style.transform = "translate(0, 0)";
-    return { coords, offsetX: coords.offsetX, offsetY: coords.offsetY };
   }
 
   function hideGlobalTooltip() {
@@ -115,63 +104,7 @@
     });
   }
 
-  function hideSidebarTooltip() {
-    if (!activeSidebarTooltip) return;
-    activeSidebarTooltip.style.opacity = "0";
-    activeSidebarTooltip.style.visibility = "hidden";
-    activeSidebarTooltip = null;
-    activeSidebarAnchor = null;
-  }
-
-  function syncSidebarTooltip(anchor) {
-    const sidebar = document.getElementById("sidebar");
-    const isDesktop = window.matchMedia("(min-width: 64rem)").matches;
-    if (!sidebar || !isDesktop) {
-      hideSidebarTooltip();
-      return;
-    }
-
-    if (anchor.id === "sidebar-brand-toggle") {
-      const tip = anchor.querySelector(".sidebar-brand-tooltip");
-      if (!tip) return;
-      activeSidebarAnchor = anchor;
-      activeSidebarTooltip = tip;
-      tip.style.opacity = "1";
-      tip.style.visibility = "visible";
-      requestAnimationFrame(() => {
-        if (activeSidebarAnchor !== anchor || activeSidebarTooltip !== tip)
-          return;
-        positionFloatingBox(tip, anchor.getBoundingClientRect(), "bottom");
-      });
-      return;
-    }
-
-    if (
-      anchor.classList.contains("sidebar-link") &&
-      sidebar.dataset.collapsed === "true"
-    ) {
-      const tip = anchor.querySelector(".sidebar-tooltip");
-      if (!tip) return;
-      activeSidebarAnchor = anchor;
-      activeSidebarTooltip = tip;
-      tip.style.opacity = "1";
-      tip.style.visibility = "visible";
-      requestAnimationFrame(() => {
-        if (activeSidebarAnchor !== anchor || activeSidebarTooltip !== tip)
-          return;
-        positionFloatingBox(tip, anchor.getBoundingClientRect(), "right");
-      });
-    }
-  }
-
   document.addEventListener("pointerover", (event) => {
-    const sidebarAnchor = event.target.closest(
-      ".sidebar-link, #sidebar-brand-toggle",
-    );
-    if (sidebarAnchor) {
-      syncSidebarTooltip(sidebarAnchor);
-    }
-
     const target = event.target.closest("[data-tooltip]");
     if (target && target !== activeTarget) {
       showGlobalTooltip(target);
@@ -179,12 +112,6 @@
   });
 
   document.addEventListener("pointerout", (event) => {
-    if (
-      activeSidebarAnchor &&
-      !activeSidebarAnchor.contains(event.relatedTarget)
-    ) {
-      hideSidebarTooltip();
-    }
     if (activeTarget && !activeTarget.contains(event.relatedTarget)) {
       hideGlobalTooltip();
     }
@@ -193,13 +120,6 @@
   document.addEventListener(
     "focusin",
     (event) => {
-      const sidebarAnchor = event.target.closest(
-        ".sidebar-link, #sidebar-brand-toggle",
-      );
-      if (sidebarAnchor) {
-        syncSidebarTooltip(sidebarAnchor);
-      }
-
       const target = event.target.closest("[data-tooltip]");
       if (target) {
         showGlobalTooltip(target);
@@ -211,12 +131,6 @@
   document.addEventListener(
     "focusout",
     (event) => {
-      if (
-        activeSidebarAnchor &&
-        !activeSidebarAnchor.contains(event.relatedTarget)
-      ) {
-        hideSidebarTooltip();
-      }
       if (activeTarget && !activeTarget.contains(event.relatedTarget)) {
         hideGlobalTooltip();
       }
@@ -224,15 +138,11 @@
     true,
   );
 
-  document.addEventListener("pointerdown", () => {
-    hideGlobalTooltip();
-    hideSidebarTooltip();
-  });
+  document.addEventListener("pointerdown", hideGlobalTooltip);
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       hideGlobalTooltip();
-      hideSidebarTooltip();
     }
   });
 
@@ -244,15 +154,6 @@
           globalTooltip,
           activeTarget.getBoundingClientRect(),
           activeTarget.dataset.tooltipPlacement || "top",
-        );
-      }
-      if (activeSidebarAnchor && activeSidebarTooltip) {
-        positionFloatingBox(
-          activeSidebarTooltip,
-          activeSidebarAnchor.getBoundingClientRect(),
-          activeSidebarAnchor.id === "sidebar-brand-toggle"
-            ? "bottom"
-            : "right",
         );
       }
     },

@@ -10,8 +10,9 @@ if (($userRole ?? '') !== 'admin') {
     http_response_code(403);
     exit;
 }
-$currentEmployeeId = (string)($employee['employee_id'] ?? '');
+
 ?>
+
 <style>
   dialog[data-emp-dialog] {
     opacity: 0;

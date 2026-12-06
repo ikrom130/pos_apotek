@@ -1,9 +1,3 @@
-.sidebar-link {
-  position: relative;
-}
-
-.sidebar-tooltip,
-.sidebar-brand-tooltip,
 .app-tooltip {
   position: fixed;
   z-index: 80;
@@ -31,19 +25,7 @@
   visibility: visible;
 }
 
-@media (min-width: 64rem) {
-  #sidebar[data-collapsed="true"] .sidebar-link:hover .sidebar-tooltip,
-  #sidebar[data-collapsed="true"] .sidebar-link:focus-visible .sidebar-tooltip,
-  #sidebar-brand-toggle:hover .sidebar-brand-tooltip,
-  #sidebar-brand-toggle:focus-visible .sidebar-brand-tooltip {
-    opacity: 1;
-    visibility: visible;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .sidebar-tooltip,
-  .sidebar-brand-tooltip,
   .app-tooltip {
     transition: none;
   }

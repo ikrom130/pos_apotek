@@ -24,6 +24,7 @@ $employeeName = (string)($employee['employee_name'] ?? $roleLabel);
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="assets/css/output.css">
+    <link rel="stylesheet" href="assets/css/sidebar.css">
     <link rel="stylesheet" href="assets/css/tooltip.css">
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">

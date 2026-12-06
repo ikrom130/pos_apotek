@@ -249,10 +249,10 @@
     button.type = "button";
     button.dataset.action = action;
     button.disabled = disabled;
-    button.className = `inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold shadow-2xs transition-all duration-150 ${
+    button.className = `inline-flex items-center rounded-lg border px-2.5 py-1.5 text-xs font-semibold shadow-2xs transition-all duration-150 ${
       disabled
-        ? "cursor-not-allowed opacity-45 text-slate-400"
-        : `cursor-pointer hover:border-slate-300 hover:bg-slate-50 active:scale-[0.97] ${className || "text-slate-700"}`
+        ? "cursor-not-allowed border-slate-200 bg-slate-100/70 text-slate-400 opacity-55"
+        : `cursor-pointer active:scale-[0.97] ${className || "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"}`
     }`;
     button.textContent = label;
     return button;
@@ -424,18 +424,36 @@
       const group = document.createElement("div");
       group.className = "inline-flex items-center gap-1.5";
 
-      const detail = makeButton("Detail", "detail");
+      const detail = makeButton(
+        "Detail",
+        "detail",
+        "border-slate-200 bg-slate-50/90 text-slate-700 hover:border-slate-300 hover:bg-slate-100",
+      );
       detail.dataset.id = employee.employee_id;
+      detail.dataset.tooltip = "Lihat detail pegawai";
+      detail.dataset.tooltipPlacement = "top";
 
-      const edit = makeButton("Ubah", "edit");
+      const edit = makeButton(
+        "Ubah",
+        "edit",
+        "border-sky-200/90 bg-sky-50/80 text-sky-800 hover:border-sky-300 hover:bg-sky-100/80",
+      );
       edit.dataset.id = employee.employee_id;
+      edit.dataset.tooltip = "Ubah profil pegawai";
+      edit.dataset.tooltipPlacement = "top";
 
-      const reset = makeButton("Reset sandi", "password", "", isSelf);
+      const reset = makeButton(
+        "Reset sandi",
+        "password",
+        "border-amber-200/90 bg-amber-50/80 text-amber-800 hover:border-amber-300 hover:bg-amber-100/80",
+        isSelf,
+      );
       reset.dataset.id = employee.employee_id;
       reset.dataset.name = employee.employee_name;
-      if (isSelf) {
-        reset.title = "Tidak bisa reset sandi untuk akun admin yan login";
-      }
+      reset.dataset.tooltip = isSelf
+        ? "Reset sandi dinonaktifkan untuk akun yang sedang digunakan"
+        : "Reset sandi dan cabut sesi aktif";
+      reset.dataset.tooltipPlacement = "top";
 
       group.append(detail, edit, reset);
       actionsCell.append(group);
@@ -730,6 +748,12 @@
   document
     .getElementById("employee-create")
     .addEventListener("click", openCreate);
+  document
+    .getElementById("employee-dialog-close-icon")
+    ?.addEventListener("click", () => closeModal(employeeDialog));
+  document
+    .getElementById("employee-password-close-icon")
+    ?.addEventListener("click", () => closeModal(passwordDialog));
   document
     .getElementById("employee-detail-close")
     .addEventListener("click", () => closeModal(detailDialog));

@@ -95,6 +95,8 @@ $roleInitials = [
             aria-label="Ciutkan sidebar"
             aria-controls="sidebar"
             aria-expanded="true"
+            data-tooltip="Ciutkan sidebar"
+            data-tooltip-placement="bottom"
             class="ml-auto hidden size-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-600 lg:grid"
         >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5">

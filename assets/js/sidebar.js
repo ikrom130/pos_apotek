@@ -9,6 +9,7 @@
     collapseButton,
     mobileClose,
   ].filter(Boolean);
+
   if (
     !sidebar ||
     !overlay ||
@@ -16,8 +17,9 @@
     !collapseButton ||
     !mobileClose ||
     !buttons.length
-  )
+  ) {
     return;
+  }
 
   const mobile = window.matchMedia("(max-width: 1023px)");
   const labels = sidebar.querySelectorAll("[data-sidebar-label]");
@@ -28,14 +30,35 @@
   const brandTooltip = document.getElementById("brand-tooltip");
   const storageKey = "pos-apotek-sidebar-collapsed";
 
+  function readCollapsed() {
+    try {
+      return localStorage.getItem(storageKey) === "true";
+    } catch {
+      return false;
+    }
+  }
+
+  function writeCollapsed(collapsed) {
+    try {
+      localStorage.setItem(storageKey, String(collapsed));
+    } catch {
+      // Abaikan jika localStorage tidak tersedia
+    }
+  }
+
   function updateBrand() {
     const collapsed = sidebar.dataset.collapsed === "true" && !mobile.matches;
     const replaceIcon =
       collapsed &&
       (brandLink.matches(":hover") || document.activeElement === brandLink);
-    brandPlus.classList.toggle("hidden", replaceIcon);
-    brandMenu.classList.toggle("hidden", !replaceIcon);
-    brandTooltip.textContent = collapsed ? "Buka sidebar" : "index";
+
+    brandPlus?.classList.toggle("hidden", replaceIcon);
+    brandMenu?.classList.toggle("hidden", !replaceIcon);
+
+    if (brandTooltip) {
+      brandTooltip.textContent = collapsed ? "Buka sidebar" : "index";
+    }
+
     brandLink.setAttribute(
       "aria-label",
       collapsed ? "Buka sidebar" : "Dashboard, index",
@@ -54,22 +77,25 @@
             : "Buka sidebar",
       );
     });
+
     if (mobile.matches) {
       sidebar.classList.toggle("-translate-x-full", !open);
       sidebar.classList.toggle("translate-x-0", open);
       overlay.classList.toggle("hidden", !open);
     } else {
-      sidebar.dataset.collapsed = String(!open);
-      localStorage.setItem(storageKey, String(!open));
+      const collapsed = !open;
+      sidebar.dataset.collapsed = String(collapsed);
+      writeCollapsed(collapsed);
       sidebar.classList.toggle("lg:w-64", open);
-      sidebar.classList.toggle("lg:w-20", !open);
-      labels.forEach((label) => label.classList.toggle("lg:hidden", !open));
+      sidebar.classList.toggle("lg:w-20", collapsed);
+      labels.forEach((label) => label.classList.toggle("lg:hidden", collapsed));
       links.forEach((link) =>
-        link.classList.toggle("lg:justify-center", !open),
+        link.classList.toggle("lg:justify-center", collapsed),
       );
-      brand.classList.toggle("lg:justify-center", !open);
-      collapseButton.classList.toggle("lg:hidden", !open);
+      brand?.classList.toggle("lg:justify-center", collapsed);
+      collapseButton.classList.toggle("lg:hidden", collapsed);
     }
+
     updateBrand();
   }
 
@@ -84,6 +110,7 @@
       setOpen(true);
     }
   });
+
   buttons.forEach((button) =>
     button.addEventListener("click", () => {
       const open = mobile.matches
@@ -92,12 +119,11 @@
       setOpen(open);
     }),
   );
+
   overlay.addEventListener("click", () => setOpen(false));
   mobile.addEventListener("change", () => {
-    setOpen(
-      mobile.matches ? false : localStorage.getItem(storageKey) !== "true",
-    );
+    setOpen(mobile.matches ? false : !readCollapsed());
   });
 
-  setOpen(mobile.matches ? false : localStorage.getItem(storageKey) !== "true");
+  setOpen(mobile.matches ? false : !readCollapsed());
 })();
