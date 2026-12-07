@@ -36,19 +36,45 @@
   let activeStatus = activeFilter ? activeFilter.value : "1";
   let onConfirmCallback = null;
 
-  const csrfToken =
-    window.apiCsrfToken ||
-    document.querySelector('meta[name="csrf-token"]')?.content ||
-    "";
+  function readCookie(name) {
+    const item = document.cookie
+      .split("; ")
+      .find((part) => part.startsWith(`${name}=`));
+    return item ? decodeURIComponent(item.slice(name.length + 1)) : "";
+  }
+
+  async function resolveCsrfToken() {
+    const fromCookie = readCookie("csrf_token");
+    if (fromCookie) return fromCookie;
+    if (
+      window.apiCsrfToken ||
+      document.querySelector('meta[name="csrf-token"]')?.content
+    ) {
+      return (
+        window.apiCsrfToken ||
+        document.querySelector('meta[name="csrf-token"]')?.content ||
+        ""
+      );
+    }
+    if (typeof window.posAuth?.getCsrfToken === "function") {
+      return await window.posAuth.getCsrfToken();
+    }
+    return "";
+  }
 
   async function request(url, options = {}) {
+    const method = (options.method || "GET").toUpperCase();
     const headers = { ...(options.headers || {}) };
     if (options.body) headers["Content-Type"] = "application/json";
-    if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+      const token = await resolveCsrfToken();
+      if (token) headers["X-CSRF-Token"] = token;
+    }
 
     const res = await fetch(url, {
       credentials: "same-origin",
       ...options,
+      method,
       headers,
     });
     const data = await res.json().catch(() => null);
