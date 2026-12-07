@@ -87,7 +87,7 @@ if (!in_array(($userRole ?? ''), ['admin', 'apoteker'], true)) {
                 <h2 class="text-xl font-bold tracking-tight text-slate-900">Detail produk</h2>
                 <p class="mt-1 text-sm text-slate-500">Profil produk, satuan konversi aktif, dan margin.</p>
             </div>
-            <button id="product-detail-close-icon" type="button" data-tooltip="Tutup detail" data-tooltip-placement="left" class="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600" aria-label="Tutup detail">
+            <button type="button" data-close-dialog="product-detail-dialog" data-tooltip="Tutup detail" data-tooltip-placement="left" class="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600" aria-label="Tutup detail">
                 <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
                 </svg>
@@ -149,20 +149,20 @@ if (!in_array(($userRole ?? ''), ['admin', 'apoteker'], true)) {
         </div>
 
         <div class="flex shrink-0 justify-end border-t border-slate-100 bg-slate-50/70 px-6 py-4">
-            <button id="product-detail-close" type="button" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-2xs transition-all duration-150 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 active:scale-[0.98]">Tutup</button>
+            <button type="button" data-close-dialog="product-detail-dialog" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-2xs transition-all duration-150 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 active:scale-[0.98]">Tutup</button>
         </div>
     </div>
 </dialog>
 
-<!-- Modal Tambah / Ubah Produk -->
-<dialog id="product-dialog" data-prd-dialog class="m-auto max-h-[calc(100dvh-2rem)] w-[min(100%-2rem,42rem)] overflow-hidden overscroll-contain rounded-2xl border border-slate-200/80 bg-white p-0 shadow-2xl">
-    <form id="product-form" class="flex max-h-[calc(100dvh-2rem)] flex-col" novalidate>
+<!-- Modal Create Product -->
+<dialog id="create-product-dialog" data-prd-dialog class="m-auto max-h-[calc(100dvh-2rem)] w-[min(100%-2rem,44rem)] overflow-hidden overscroll-contain rounded-2xl border border-slate-200/80 bg-white p-0 shadow-2xl">
+    <form id="create-product-form" class="flex max-h-[calc(100dvh-2rem)] flex-col" novalidate>
         <div class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
             <div>
-                <h2 id="product-dialog-title" class="text-xl font-bold tracking-tight text-slate-900">Tambah produk</h2>
-                <p id="product-dialog-subtitle" class="mt-1 text-sm text-slate-500">Stok awal otomatis 0.000 saat pembuatan produk baru.</p>
+                <h2 class="text-xl font-bold tracking-tight text-slate-900">Tambah produk</h2>
+                <p class="mt-1 text-sm text-slate-500">Stok awal otomatis 0.000 saat pembuatan produk baru.</p>
             </div>
-            <button id="product-dialog-close-icon" type="button" data-tooltip="Tutup form" data-tooltip-placement="left" class="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600" aria-label="Tutup form">
+            <button type="button" data-close-dialog="create-product-dialog" data-tooltip="Tutup form" data-tooltip-placement="left" class="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600" aria-label="Tutup form">
                 <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
                 </svg>
@@ -170,103 +170,183 @@ if (!in_array(($userRole ?? ''), ['admin', 'apoteker'], true)) {
         </div>
 
         <div class="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-6 py-5">
-            <input id="product-id" type="hidden">
-
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="product-code" class="mb-1.5 block text-sm font-medium text-slate-700">Kode produk</label>
-                    <input id="product-code" required maxlength="30" placeholder="contoh: PCT-500" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
+                    <label for="create-code" class="mb-1.5 block text-sm font-medium text-slate-700">Kode produk</label>
+                    <input id="create-code" required maxlength="30" placeholder="contoh: PCT-500" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
                 </div>
                 <div>
-                    <label for="product-barcode" class="mb-1.5 block text-sm font-medium text-slate-700">Barcode <span class="font-normal text-slate-400">(opsional)</span></label>
-                    <input id="product-barcode" maxlength="50" placeholder="899xxxxxxxxxx" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
+                    <label for="create-barcode" class="mb-1.5 block text-sm font-medium text-slate-700">Barcode <span class="font-normal text-slate-400">(opsional)</span></label>
+                    <input id="create-barcode" maxlength="50" placeholder="899xxxxxxxxxx" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
                 </div>
             </div>
 
             <div>
-                <label for="product-name" class="mb-1.5 block text-sm font-medium text-slate-700">Nama produk</label>
-                <input id="product-name" required maxlength="150" placeholder="contoh: Paracetamol 500 mg" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
+                <label for="create-name" class="mb-1.5 block text-sm font-medium text-slate-700">Nama produk</label>
+                <input id="create-name" required maxlength="150" placeholder="contoh: Paracetamol 500 mg" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
             </div>
 
-            <!-- Pintasan Buat Katalog + Panel Inline -->
-            <div class="space-y-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-xs font-medium text-emerald-900">Belum ada kategori, bentuk sediaan, atau satuan?</span>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" data-catalog-open="categories" class="cursor-pointer rounded-lg border border-emerald-300/80 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100">+ Kategori</button>
-                        <button type="button" data-catalog-open="dosage_forms" class="cursor-pointer rounded-lg border border-emerald-300/80 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100">+ Sediaan</button>
-                        <button type="button" data-catalog-open="units" class="cursor-pointer rounded-lg border border-emerald-300/80 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100">+ Satuan</button>
-                    </div>
-                </div>
-
-                <div id="catalog-inline-panel" class="hidden space-y-2 border-t border-emerald-200/70 pt-2.5">
-                    <input id="catalog-type" type="hidden">
-                    <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-                        <input id="catalog-name" placeholder="Nama katalog baru" class="h-9 min-w-0 flex-1 rounded-lg border border-emerald-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20">
-                        <input id="catalog-symbol" maxlength="20" placeholder="Simbol (opsional)" class="hidden h-9 w-full rounded-lg border border-emerald-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 sm:w-36">
-                        <div class="flex shrink-0 items-center gap-1.5">
-                            <button id="catalog-save" type="button" class="h-9 cursor-pointer rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700">Simpan</button>
-                            <button id="catalog-cancel" type="button" class="h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+            <!-- Blok Tambah Katalog Inline -->
+            <div class="space-y-2.5">
+                <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-medium text-emerald-950">Tambah master katalog inline</span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" data-catalog-add="categories" class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300/90 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 shadow-2xs transition-colors hover:bg-emerald-100/80">+ Kategori</button>
+                            <button type="button" data-catalog-add="dosage_forms" class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300/90 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 shadow-2xs transition-colors hover:bg-emerald-100/80">+ Sediaan</button>
+                            <button type="button" data-catalog-add="units" class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300/90 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 shadow-2xs transition-colors hover:bg-emerald-100/80">+ Satuan</button>
                         </div>
                     </div>
-                    <p id="catalog-error" class="hidden text-xs font-medium text-red-700" role="alert"></p>
                 </div>
+                <div data-catalog-rows class="space-y-2"></div>
             </div>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="product-category" class="mb-1.5 block text-sm font-medium text-slate-700">Kategori <span class="font-normal text-slate-400">(opsional)</span></label>
-                    <select id="product-category" class="h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
+                    <label for="create-category" class="mb-1.5 block text-sm font-medium text-slate-700">Kategori <span class="font-normal text-slate-400">(opsional)</span></label>
+                    <select id="create-category" data-select-categories class="h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
                         <option value="">-- Tanpa kategori --</option>
                     </select>
                 </div>
                 <div>
-                    <label for="product-dosage-form" class="mb-1.5 block text-sm font-medium text-slate-700">Bentuk sediaan <span class="font-normal text-slate-400">(opsional)</span></label>
-                    <select id="product-dosage-form" class="h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
+                    <label for="create-dosage-form" class="mb-1.5 block text-sm font-medium text-slate-700">Bentuk sediaan <span class="font-normal text-slate-400">(opsional)</span></label>
+                    <select id="create-dosage-form" data-select-dosage-forms class="h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
                         <option value="">-- Tanpa bentuk sediaan --</option>
                     </select>
                 </div>
             </div>
 
-            <div id="product-create-only-fields" class="space-y-4">
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="product-stock-unit" class="mb-1.5 block text-sm font-medium text-slate-700">Satuan dasar stok</label>
-                        <select id="product-stock-unit" required class="h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15"></select>
-                    </div>
-                    <div>
-                        <label for="product-margin" class="mb-1.5 block text-sm font-medium text-slate-700">Target margin (%) <span class="font-normal text-slate-400">(opsional)</span></label>
-                        <input id="product-margin" type="number" step="0.01" min="0" placeholder="contoh: 20" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
-                    </div>
-                </div>
-
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                    <div class="mb-1.5 flex items-center justify-between">
-                        <label class="block text-sm font-medium text-slate-700">Konversi satuan (`product_units`)</label>
-                        <button id="product-add-unit-row" type="button" class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50">+ Satuan turunan</button>
-                    </div>
-                    <p class="mb-2 text-xs text-slate-500">Satuan dasar otomatis bernilai 1. Satuan turunan wajib bilangan bulat positif (contoh: 1 Box = 10 Strip).</p>
-                    <div id="product-extra-units" class="space-y-2"></div>
+                    <label for="create-stock-unit" class="mb-1.5 block text-sm font-medium text-slate-700">Satuan dasar stok</label>
+                    <select id="create-stock-unit" data-select-units required class="h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15"></select>
+                </div>
+                <div>
+                    <label for="create-margin" class="mb-1.5 block text-sm font-medium text-slate-700">Target margin (%) <span class="font-normal text-slate-400">(opsional)</span></label>
+                    <input id="create-margin" type="number" step="0.01" min="0" placeholder="contoh: 20" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
                 </div>
             </div>
 
+            <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="block text-sm font-medium text-slate-700">Konversi satuan (<code class="font-mono text-xs text-slate-600">product_units</code>)</span>
+                    <button type="button" data-add-unit-row class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-100">+ Satuan turunan</button>
+                </div>
+                <p class="text-xs text-slate-500">Satuan dasar otomatis bernilai 1. Satuan turunan wajib bilangan bulat positif (contoh: 1 Box = 10 Strip).</p>
+                <div data-extra-units class="space-y-2"></div>
+            </div>
+
             <div>
-                <label for="product-storage-location" class="mb-1.5 block text-sm font-medium text-slate-700">Lokasi simpan <span class="font-normal text-slate-400">(opsional)</span></label>
-                <input id="product-storage-location" maxlength="100" placeholder="contoh: Rak A-02 / Kulkas Obat 2-8°C" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
+                <label for="create-storage-location" class="mb-1.5 block text-sm font-medium text-slate-700">Lokasi simpan <span class="font-normal text-slate-400">(opsional)</span></label>
+                <input id="create-storage-location" maxlength="100" placeholder="contoh: Rak A-02 / Kulkas Obat 2-8°C" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
                 <p class="mt-1.5 text-xs text-slate-500">Isi keterangan rak, etalase, atau lemari pendingin untuk memudahkan pengambilan stok di gudang/apotek.</p>
             </div>
 
             <label class="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-slate-700">
-                <input id="product-fractional" type="checkbox" class="size-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <input id="create-fractional" type="checkbox" class="size-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
                 <span>Izinkan stok pecahan (desimal)</span>
             </label>
 
-            <p id="product-form-error" class="hidden rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-sm font-medium text-red-700" role="alert" aria-live="polite"></p>
+            <p id="create-form-error" class="hidden rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-sm font-medium text-red-700" role="alert" aria-live="polite"></p>
         </div>
 
         <div class="flex shrink-0 justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
-            <button id="product-cancel" type="button" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-2xs transition-all duration-150 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 active:scale-[0.98]">Batal</button>
-            <button id="product-save" type="submit" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:opacity-50 active:scale-[0.98]">Simpan</button>
+            <button type="button" data-close-dialog="create-product-dialog" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-2xs transition-all duration-150 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 active:scale-[0.98]">Batal</button>
+            <button type="submit" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:opacity-50 active:scale-[0.98]">Simpan</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Modal Set / Ubah Product -->
+<dialog id="set-product-dialog" data-prd-dialog class="m-auto max-h-[calc(100dvh-2rem)] w-[min(100%-2rem,44rem)] overflow-hidden overscroll-contain rounded-2xl border border-slate-200/80 bg-white p-0 shadow-2xl">
+    <form id="set-product-form" class="flex max-h-[calc(100dvh-2rem)] flex-col" novalidate>
+        <div class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
+            <div>
+                <h2 class="text-xl font-bold tracking-tight text-slate-900">Ubah produk</h2>
+                <p class="mt-1 text-sm text-slate-500">Perbarui profil produk, master katalog, dan satuan turunan.</p>
+            </div>
+            <button type="button" data-close-dialog="set-product-dialog" data-tooltip="Tutup form" data-tooltip-placement="left" class="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600" aria-label="Tutup form">
+                <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-6 py-5">
+            <input id="set-id" type="hidden">
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="set-code" class="mb-1.5 block text-sm font-medium text-slate-700">Kode produk</label>
+                    <input id="set-code" required maxlength="30" placeholder="contoh: PCT-500" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
+                </div>
+                <div>
+                    <label for="set-barcode" class="mb-1.5 block text-sm font-medium text-slate-700">Barcode <span class="font-normal text-slate-400">(opsional)</span></label>
+                    <input id="set-barcode" maxlength="50" placeholder="899xxxxxxxxxx" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
+                </div>
+            </div>
+
+            <div>
+                <label for="set-name" class="mb-1.5 block text-sm font-medium text-slate-700">Nama produk</label>
+                <input id="set-name" required maxlength="150" placeholder="contoh: Paracetamol 500 mg" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
+            </div>
+
+            <!-- Blok Tambah Katalog Inline -->
+            <div class="space-y-2.5">
+                <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-medium text-emerald-950">Tambah master katalog inline</span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" data-catalog-add="categories" class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300/90 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 shadow-2xs transition-colors hover:bg-emerald-100/80">+ Kategori</button>
+                            <button type="button" data-catalog-add="dosage_forms" class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300/90 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 shadow-2xs transition-colors hover:bg-emerald-100/80">+ Sediaan</button>
+                            <button type="button" data-catalog-add="units" class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300/90 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 shadow-2xs transition-colors hover:bg-emerald-100/80">+ Satuan</button>
+                        </div>
+                    </div>
+                </div>
+                <div data-catalog-rows class="space-y-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="set-category" class="mb-1.5 block text-sm font-medium text-slate-700">Kategori <span class="font-normal text-slate-400">(opsional)</span></label>
+                    <select id="set-category" data-select-categories class="h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
+                        <option value="">-- Tanpa kategori --</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="set-dosage-form" class="mb-1.5 block text-sm font-medium text-slate-700">Bentuk sediaan <span class="font-normal text-slate-400">(opsional)</span></label>
+                    <select id="set-dosage-form" data-select-dosage-forms class="h-10 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
+                        <option value="">-- Tanpa bentuk sediaan --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="block text-sm font-medium text-slate-700">Konversi satuan turunan (<code class="font-mono text-xs text-slate-600">product_units</code>)</span>
+                    <button type="button" data-add-unit-row class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-100">+ Satuan turunan</button>
+                </div>
+                <p class="text-xs text-slate-500">Satuan turunan wajib bilangan bulat positif (contoh: 1 Box = 10 Strip).</p>
+                <div data-extra-units class="space-y-2"></div>
+            </div>
+
+            <div>
+                <label for="set-storage-location" class="mb-1.5 block text-sm font-medium text-slate-700">Lokasi simpan <span class="font-normal text-slate-400">(opsional)</span></label>
+                <input id="set-storage-location" maxlength="100" placeholder="contoh: Rak A-02 / Kulkas Obat 2-8°C" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">
+                <p class="mt-1.5 text-xs text-slate-500">Isi keterangan rak, etalase, atau lemari pendingin untuk memudahkan pengambilan stok di gudang/apotek.</p>
+            </div>
+
+            <label class="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-slate-700">
+                <input id="set-fractional" type="checkbox" class="size-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span>Izinkan stok pecahan (desimal)</span>
+            </label>
+
+            <p id="set-form-error" class="hidden rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-sm font-medium text-red-700" role="alert" aria-live="polite"></p>
+        </div>
+
+        <div class="flex shrink-0 justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
+            <button type="button" data-close-dialog="set-product-dialog" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-2xs transition-all duration-150 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 active:scale-[0.98]">Batal</button>
+            <button type="submit" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:opacity-50 active:scale-[0.98]">Simpan</button>
         </div>
     </form>
 </dialog>
@@ -283,4 +363,4 @@ if (!in_array(($userRole ?? ''), ['admin', 'apoteker'], true)) {
     </div>
 </dialog>
 
-<script src="assets/js/products.js" defer></script>
+<script src="assets/js/products.js?v=3" defer></script>

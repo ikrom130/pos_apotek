@@ -12,34 +12,55 @@
   const nextBtn = $("product-next");
 
   const detailDialog = $("product-detail-dialog");
-  const dialog = $("product-dialog");
-  const form = $("product-form");
-  const createOnlyBox = $("product-create-only-fields");
-  const extraUnitsBox = $("product-extra-units");
-  const formError = $("product-form-error");
-
-  const catalogPanel = $("catalog-inline-panel");
-  const catalogError = $("catalog-error");
-
+  const createDialog = $("create-product-dialog");
+  const setDialog = $("set-product-dialog");
   const confirmDialog = $("product-confirm-dialog");
+
   let onConfirm = null;
   let currentPage = 1;
   let totalRows = 0;
   const limit = 20;
   let optionsData = { categories: [], dosage_forms: [], units: [] };
 
-  const csrf =
-    window.apiCsrfToken ||
-    document.querySelector('meta[name="csrf-token"]')?.content ||
-    "";
+  function readCookie(name) {
+    const item = document.cookie
+      .split("; ")
+      .find((part) => part.startsWith(`${name}=`));
+    return item ? decodeURIComponent(item.slice(name.length + 1)) : "";
+  }
+
+  async function resolveCsrfToken() {
+    const fromCookie = readCookie("csrf_token");
+    if (fromCookie) return fromCookie;
+    if (
+      window.apiCsrfToken ||
+      document.querySelector('meta[name="csrf-token"]')?.content
+    ) {
+      return (
+        window.apiCsrfToken ||
+        document.querySelector('meta[name="csrf-token"]')?.content ||
+        ""
+      );
+    }
+    if (typeof window.posAuth?.getCsrfToken === "function") {
+      return await window.posAuth.getCsrfToken();
+    }
+    return "";
+  }
 
   const api = async (url, opts = {}) => {
+    const method = (opts.method || "GET").toUpperCase();
     const headers = { ...(opts.headers || {}) };
     if (opts.body) headers["Content-Type"] = "application/json";
-    if (csrf) headers["X-CSRF-Token"] = csrf;
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+      const token = await resolveCsrfToken();
+      if (token) headers["X-CSRF-Token"] = token;
+    }
+
     const res = await fetch(url, {
       credentials: "same-origin",
       ...opts,
+      method,
       headers,
     });
     const data = await res.json().catch(() => null);
@@ -55,18 +76,17 @@
 
   const closeDlg = (el) => {
     window.appUi?.hideTooltip?.();
-    if (el && el.open) el.close();
+    if (!el) return;
+    el.querySelectorAll("[data-catalog-rows]").forEach((box) => {
+      box.innerHTML = "";
+    });
+    if (el.open) el.close();
   };
 
   const showErr = (el, msg = "") => {
     if (!el) return;
     el.textContent = msg;
     el.classList.toggle("hidden", !msg);
-  };
-
-  const closeCatalogPanel = () => {
-    catalogPanel?.classList.add("hidden");
-    showErr(catalogError);
   };
 
   const fillSelect = (sel, items, valKey, labelKey, placeholder = null) => {
@@ -88,59 +108,190 @@
     if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
   };
 
-  const refreshUnitSelects = () => {
-    fillSelect(
-      $("product-stock-unit"),
-      optionsData.units,
-      "unit_id",
-      "unit_name",
-    );
-    extraUnitsBox.querySelectorAll(".unit-id").forEach((sel) => {
-      fillSelect(sel, optionsData.units, "unit_id", "unit_name");
+  const refreshDropdowns = () => {
+    document.querySelectorAll("[data-select-categories]").forEach((sel) => {
+      fillSelect(
+        sel,
+        optionsData.categories,
+        "category_id",
+        "category_name",
+        "-- Tanpa kategori --",
+      );
     });
+    document.querySelectorAll("[data-select-dosage-forms]").forEach((sel) => {
+      fillSelect(
+        sel,
+        optionsData.dosage_forms,
+        "dosage_form_id",
+        "form_name",
+        "-- Tanpa bentuk sediaan --",
+      );
+    });
+    document
+      .querySelectorAll("[data-select-units], [data-extra-units] .unit-id")
+      .forEach((sel) => {
+        fillSelect(sel, optionsData.units, "unit_id", "unit_name");
+      });
   };
 
   const loadOptions = async () => {
     const res = await api("api/products/options.php");
-    optionsData = res.data || { categories: [], dosage_forms: [], units: [] };
-    fillSelect(
-      $("product-category"),
-      optionsData.categories,
-      "category_id",
-      "category_name",
-      "-- Tanpa kategori --",
-    );
-    fillSelect(
-      $("product-dosage-form"),
-      optionsData.dosage_forms,
-      "dosage_form_id",
-      "form_name",
-      "-- Tanpa bentuk sediaan --",
-    );
-    refreshUnitSelects();
+    optionsData = res?.data || { categories: [], dosage_forms: [], units: [] };
+    refreshDropdowns();
   };
 
-  const addUnitRow = () => {
+  const addCatalogRow = (dlg, type) => {
+    const container = dlg?.querySelector("[data-catalog-rows]");
+    if (!container) return;
+
+    const meta = {
+      categories: { badge: "Kategori", placeholder: "Nama kategori baru" },
+      dosage_forms: {
+        badge: "Sediaan",
+        placeholder: "Nama bentuk sediaan baru",
+      },
+      units: { badge: "Satuan", placeholder: "Nama satuan baru" },
+    }[type] || { badge: "Katalog", placeholder: "Nama katalog baru" };
+
+    const wrap = document.createElement("div");
+    wrap.className = "space-y-1.5";
+
+    const row = document.createElement("div");
+    row.className = "flex flex-wrap items-center gap-2 sm:flex-nowrap";
+
+    const badge = document.createElement("span");
+    badge.className =
+      "inline-flex h-9 shrink-0 items-center rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-800";
+    badge.textContent = meta.badge;
+
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.placeholder = meta.placeholder;
+    nameInput.className =
+      "h-9 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15";
+
+    let symInput = null;
+    if (type === "units") {
+      symInput = document.createElement("input");
+      symInput.type = "text";
+      symInput.maxLength = 20;
+      symInput.placeholder = "Simbol (opsional)";
+      symInput.className =
+        "h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15 sm:w-32";
+    }
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.textContent = "Tambah";
+    addBtn.className =
+      "h-9 shrink-0 cursor-pointer rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50";
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.textContent = "Hapus";
+    delBtn.className =
+      "h-9 shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100";
+    delBtn.addEventListener("click", () => wrap.remove());
+
+    row.append(badge, nameInput);
+    if (symInput) row.append(symInput);
+    row.append(addBtn, delBtn);
+
+    const errText = document.createElement("p");
+    errText.className = "hidden text-xs font-medium text-red-700";
+    errText.setAttribute("role", "alert");
+
+    addBtn.addEventListener("click", async () => {
+      showErr(errText);
+      const name = nameInput.value.trim();
+      if (!name) {
+        showErr(errText, "Nama wajib diisi.");
+        nameInput.focus();
+        return;
+      }
+
+      const payload = { type };
+      if (type === "categories") payload.category_name = name;
+      if (type === "dosage_forms") payload.form_name = name;
+      if (type === "units") {
+        payload.unit_name = name;
+        const sym = symInput?.value.trim() || "";
+        if (sym) payload.unit_symbol = sym;
+      }
+
+      addBtn.disabled = true;
+      try {
+        const res = await api("api/catalogs/create.php", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        await loadOptions();
+
+        const newId = res?.id ? String(res.id) : "";
+        if (newId) {
+          if (type === "categories") {
+            const sel = dlg.querySelector("[data-select-categories]");
+            if (sel) sel.value = newId;
+          } else if (type === "dosage_forms") {
+            const sel = dlg.querySelector("[data-select-dosage-forms]");
+            if (sel) sel.value = newId;
+          } else if (type === "units") {
+            const stockSel = dlg.querySelector("[data-select-units]");
+            if (stockSel) stockSel.value = newId;
+            const lastUnitSel = dlg.querySelector(
+              "[data-extra-units] > div:last-child .unit-id",
+            );
+            if (lastUnitSel) lastUnitSel.value = newId;
+          }
+        }
+        wrap.remove();
+      } catch (err) {
+        showErr(errText, err.message);
+      } finally {
+        addBtn.disabled = false;
+      }
+    });
+
+    nameInput.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        addBtn.click();
+      }
+    });
+
+    wrap.append(row, errText);
+    container.append(wrap);
+    nameInput.focus();
+  };
+
+  const addUnitRow = (dlg, preset = null) => {
+    const container = dlg?.querySelector("[data-extra-units]");
+    if (!container) return;
+
     const row = document.createElement("div");
     row.className = "flex items-center gap-2";
 
     const sel = document.createElement("select");
     sel.className =
-      "unit-id h-9 flex-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs text-slate-800";
+      "unit-id h-9 flex-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs text-slate-800 outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15";
     optionsData.units.forEach((u) => {
       const opt = document.createElement("option");
       opt.value = String(u.unit_id);
       opt.textContent = u.unit_name;
       sel.append(opt);
     });
+    if (preset?.unit_id) sel.value = String(preset.unit_id);
 
     const factor = document.createElement("input");
     factor.type = "number";
     factor.min = "1";
     factor.step = "1";
     factor.placeholder = "Faktor (bil. bulat)";
+    if (preset?.conversion_factor != null) {
+      factor.value = String(preset.conversion_factor);
+    }
     factor.className =
-      "unit-factor h-9 w-36 rounded-xl border border-slate-200 bg-white px-2.5 text-xs text-slate-800";
+      "unit-factor h-9 w-36 rounded-xl border border-slate-200 bg-white px-2.5 text-xs text-slate-800 outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15";
 
     const del = document.createElement("button");
     del.type = "button";
@@ -150,7 +301,27 @@
     del.addEventListener("click", () => row.remove());
 
     row.append(sel, factor, del);
-    extraUnitsBox.append(row);
+    container.append(row);
+    if (!preset) factor.focus();
+  };
+
+  const readExtraUnits = (dlg, errEl) => {
+    const units = [];
+    const rows = dlg?.querySelector("[data-extra-units]")?.children || [];
+    for (const row of rows) {
+      const uId = Number(row.querySelector(".unit-id")?.value);
+      const factor = Number(row.querySelector(".unit-factor")?.value);
+      if (!Number.isInteger(factor) || factor < 1) {
+        showErr(errEl, "Faktor konversi harus bilangan bulat positif.");
+        return null;
+      }
+      units.push({
+        unit_id: uId,
+        conversion_factor: factor,
+        is_stock_unit: 0,
+      });
+    }
+    return units;
   };
 
   const renderRows = (rows) => {
@@ -206,8 +377,8 @@
 
     try {
       const res = await api(`api/products/list.php?${qs}`);
-      const rows = res.data || [];
-      totalRows = Number(res.pagination?.total ?? rows.length);
+      const rows = res?.data || [];
+      totalRows = Number(res?.pagination?.total ?? rows.length);
       renderRows(rows);
       const totalPages = Math.max(1, Math.ceil(totalRows / limit));
       status.textContent =
@@ -223,81 +394,84 @@
 
   $("product-create")?.addEventListener("click", async () => {
     await loadOptions().catch(() => {});
-    $("product-id").value = "";
-    $("product-dialog-title").textContent = "Tambah produk";
-    createOnlyBox.classList.remove("hidden");
-    extraUnitsBox.innerHTML = "";
-    form.reset();
-    closeCatalogPanel();
-    showErr(formError);
-    openDlg(dialog);
+    $("create-product-form")?.reset();
+    createDialog.querySelector("[data-extra-units]").innerHTML = "";
+    showErr($("create-form-error"));
+    openDlg(createDialog);
   });
 
-  $("product-add-unit-row")?.addEventListener("click", addUnitRow);
-
-  form?.addEventListener("submit", async (e) => {
+  $("create-product-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    showErr(formError);
-    const editId = $("product-id").value.trim();
-    const isEdit = editId !== "";
+    const errEl = $("create-form-error");
+    showErr(errEl);
 
-    const base = {
-      product_code: $("product-code").value.trim(),
-      barcode: $("product-barcode").value.trim() || null,
-      product_name: $("product-name").value.trim(),
-      category_id: $("product-category").value
-        ? Number($("product-category").value)
-        : null,
-      dosage_form_id: $("product-dosage-form").value
-        ? Number($("product-dosage-form").value)
-        : null,
-      storage_location: $("product-storage-location").value.trim() || null,
-      allows_fractional_stock: $("product-fractional").checked ? 1 : 0,
-    };
+    const extraUnits = readExtraUnits(createDialog, errEl);
+    if (!extraUnits) return;
+
+    const stockUnitId = Number($("create-stock-unit").value);
+    const marginRaw = $("create-margin").value.trim();
 
     try {
-      if (isEdit) {
-        await api(`api/products/update.php?id=${encodeURIComponent(editId)}`, {
-          method: "PUT",
-          body: JSON.stringify(base),
-        });
-      } else {
-        const stockUnitId = Number($("product-stock-unit").value);
-        const units = [
-          { unit_id: stockUnitId, conversion_factor: 1, is_stock_unit: 1 },
-        ];
-
-        for (const row of extraUnitsBox.children) {
-          const uId = Number(row.querySelector(".unit-id")?.value);
-          const factor = Number(row.querySelector(".unit-factor")?.value);
-          if (!Number.isInteger(factor) || factor < 1) {
-            showErr(formError, "Faktor konversi harus bilangan bulat positif.");
-            return;
-          }
-          units.push({
-            unit_id: uId,
-            conversion_factor: factor,
-            is_stock_unit: 0,
-          });
-        }
-
-        const marginRaw = $("product-margin").value.trim();
-        await api("api/products/create.php", {
-          method: "POST",
-          body: JSON.stringify({
-            ...base,
-            stock_unit_id: stockUnitId,
-            target_margin_percent: marginRaw === "" ? null : Number(marginRaw),
-            units,
-          }),
-        });
-      }
-
-      closeCatalogPanel();
-      closeDlg(dialog);
-      await loadList(isEdit ? currentPage : 1);
+      await api("api/products/create.php", {
+        method: "POST",
+        body: JSON.stringify({
+          product_code: $("create-code").value.trim(),
+          barcode: $("create-barcode").value.trim() || null,
+          product_name: $("create-name").value.trim(),
+          category_id: $("create-category").value
+            ? Number($("create-category").value)
+            : null,
+          dosage_form_id: $("create-dosage-form").value
+            ? Number($("create-dosage-form").value)
+            : null,
+          stock_unit_id: stockUnitId,
+          target_margin_percent: marginRaw === "" ? null : Number(marginRaw),
+          storage_location: $("create-storage-location").value.trim() || null,
+          allows_fractional_stock: $("create-fractional").checked ? 1 : 0,
+          units: [
+            { unit_id: stockUnitId, conversion_factor: 1, is_stock_unit: 1 },
+            ...extraUnits,
+          ],
+        }),
+      });
+      closeDlg(createDialog);
+      await loadList(1);
     } catch (err) {
-      showErr(formError, err.message);
+      showErr(errEl, err.message);
+    }
+  });
+
+  $("set-product-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = $("set-form-error");
+    showErr(errEl);
+
+    const extraUnits = readExtraUnits(setDialog, errEl);
+    if (!extraUnits) return;
+
+    const id = $("set-id").value.trim();
+    try {
+      await api(`api/products/update.php?id=${encodeURIComponent(id)}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          product_code: $("set-code").value.trim(),
+          barcode: $("set-barcode").value.trim() || null,
+          product_name: $("set-name").value.trim(),
+          category_id: $("set-category").value
+            ? Number($("set-category").value)
+            : null,
+          dosage_form_id: $("set-dosage-form").value
+            ? Number($("set-dosage-form").value)
+            : null,
+          storage_location: $("set-storage-location").value.trim() || null,
+          allows_fractional_stock: $("set-fractional").checked ? 1 : 0,
+          units: extraUnits,
+        }),
+      });
+      closeDlg(setDialog);
+      await loadList(currentPage);
+    } catch (err) {
+      showErr(errEl, err.message);
     }
   });
 
@@ -310,7 +484,7 @@
       try {
         const d =
           (await api(`api/products/detail.php?id=${encodeURIComponent(id)}`))
-            .data || {};
+            ?.data || {};
         $("prd-d-name").textContent = d.product_name || "-";
         $("prd-d-id").textContent = d.product_id || "-";
         $("prd-d-code-barcode").textContent =
@@ -344,25 +518,26 @@
         await loadOptions().catch(() => {});
         const d =
           (await api(`api/products/detail.php?id=${encodeURIComponent(id)}`))
-            .data || {};
-        $("product-id").value = d.product_id || id;
-        $("product-dialog-title").textContent = "Ubah produk";
-        createOnlyBox.classList.add("hidden");
-        $("product-code").value = d.product_code || "";
-        $("product-barcode").value = d.barcode || "";
-        $("product-name").value = d.product_name || "";
-        $("product-category").value = d.category_id
-          ? String(d.category_id)
-          : "";
-        $("product-dosage-form").value = d.dosage_form_id
+            ?.data || {};
+        $("set-id").value = d.product_id || id;
+        $("set-code").value = d.product_code || "";
+        $("set-barcode").value = d.barcode || "";
+        $("set-name").value = d.product_name || "";
+        $("set-category").value = d.category_id ? String(d.category_id) : "";
+        $("set-dosage-form").value = d.dosage_form_id
           ? String(d.dosage_form_id)
           : "";
-        $("product-storage-location").value = d.storage_location || "";
-        $("product-fractional").checked =
-          Number(d.allows_fractional_stock) === 1;
-        closeCatalogPanel();
-        showErr(formError);
-        openDlg(dialog);
+        $("set-storage-location").value = d.storage_location || "";
+        $("set-fractional").checked = Number(d.allows_fractional_stock) === 1;
+
+        const extraBox = setDialog.querySelector("[data-extra-units]");
+        extraBox.innerHTML = "";
+        (d.units || [])
+          .filter((u) => Number(u.is_stock_unit) !== 1)
+          .forEach((u) => addUnitRow(setDialog, u));
+
+        showErr($("set-form-error"));
+        openDlg(setDialog);
       } catch (err) {
         status.textContent = err.message;
       }
@@ -384,67 +559,27 @@
     }
   });
 
-  // Pintasan Buat Katalog (Panel Mini Inline untuk Kategori, Sediaan, Satuan)
-  page.querySelectorAll("[data-catalog-open]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const type = btn.dataset.catalogOpen;
-      $("catalog-type").value = type;
-      $("catalog-name").value = "";
-      $("catalog-name").placeholder =
-        type === "categories"
-          ? "Nama kategori baru"
-          : type === "dosage_forms"
-            ? "Nama bentuk sediaan baru"
-            : "Nama satuan baru";
-      $("catalog-symbol").value = "";
-      $("catalog-symbol").classList.toggle("hidden", type !== "units");
-      showErr(catalogError);
-      catalogPanel?.classList.remove("hidden");
-      $("catalog-name")?.focus();
+  [createDialog, setDialog, detailDialog, confirmDialog].forEach((dlg) => {
+    dlg?.addEventListener("click", (e) => {
+      if (e.target === dlg) {
+        closeDlg(dlg);
+        return;
+      }
+      const closeBtn = e.target.closest("[data-close-dialog]");
+      if (closeBtn) {
+        closeDlg($(closeBtn.dataset.closeDialog));
+        return;
+      }
+      const catBtn = e.target.closest("[data-catalog-add]");
+      if (catBtn) {
+        addCatalogRow(dlg, catBtn.dataset.catalogAdd);
+        return;
+      }
+      if (e.target.closest("[data-add-unit-row]")) {
+        addUnitRow(dlg);
+      }
     });
   });
-
-  $("catalog-save")?.addEventListener("click", async () => {
-    showErr(catalogError);
-    const type = $("catalog-type").value;
-    const name = $("catalog-name").value.trim();
-    if (!name) {
-      showErr(catalogError, "Nama wajib diisi.");
-      return;
-    }
-
-    const payload = { type };
-    if (type === "categories") payload.category_name = name;
-    if (type === "dosage_forms") payload.form_name = name;
-    if (type === "units") {
-      payload.unit_name = name;
-      const sym = $("catalog-symbol").value.trim();
-      if (sym) payload.unit_symbol = sym;
-    }
-
-    try {
-      const res = await api("api/catalog/create.php", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
-      await loadOptions();
-      if (type === "categories" && res.id)
-        $("product-category").value = String(res.id);
-      if (type === "dosage_forms" && res.id)
-        $("product-dosage-form").value = String(res.id);
-      if (type === "units" && res.id) {
-        $("product-stock-unit").value = String(res.id);
-        const lastRowSel =
-          extraUnitsBox.lastElementChild?.querySelector(".unit-id");
-        if (lastRowSel) lastRowSel.value = String(res.id);
-      }
-      closeCatalogPanel();
-    } catch (err) {
-      showErr(catalogError, err.message);
-    }
-  });
-
-  $("catalog-cancel")?.addEventListener("click", closeCatalogPanel);
 
   $("product-confirm-submit")?.addEventListener("click", async () => {
     const fn = onConfirm;
@@ -460,20 +595,6 @@
     onConfirm = null;
     closeDlg(confirmDialog);
   });
-  $("product-cancel")?.addEventListener("click", () => {
-    closeCatalogPanel();
-    closeDlg(dialog);
-  });
-  $("product-dialog-close-icon")?.addEventListener("click", () => {
-    closeCatalogPanel();
-    closeDlg(dialog);
-  });
-  $("product-detail-close")?.addEventListener("click", () =>
-    closeDlg(detailDialog),
-  );
-  $("product-detail-close-icon")?.addEventListener("click", () =>
-    closeDlg(detailDialog),
-  );
 
   searchForm?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -490,15 +611,6 @@
       currentPage < Math.max(1, Math.ceil(totalRows / limit)) &&
       loadList(currentPage + 1),
   );
-
-  [detailDialog, dialog, confirmDialog].forEach((d) => {
-    d?.addEventListener("click", (e) => {
-      if (e.target === d) {
-        if (d === dialog) closeCatalogPanel();
-        closeDlg(d);
-      }
-    });
-  });
 
   loadOptions().catch(() => {});
   loadList(1);
