@@ -105,60 +105,10 @@ if (!in_array(($userRole ?? ''), ['admin', 'apoteker'], true)) {
             </div>
         </div>
     </div>
+
+    <!-- Container Toast Notifikasi (Atas Tengah) -->
+    <div id="catalog-toast-container" class="pointer-events-none fixed top-5 left-1/2 z-[100] flex w-[min(92vw,30rem)] max-w-lg -translate-x-1/2 flex-col items-center gap-2.5" aria-live="polite" aria-atomic="true"></div>
 </section>
-
-<!-- Dialog Detail Katalog -->
-<dialog id="catalog-detail-dialog" data-cat-dialog class="m-auto max-h-[calc(100dvh-2rem)] w-[min(100%-2rem,34rem)] overflow-hidden overscroll-contain rounded-2xl border border-slate-200/80 bg-white p-0 shadow-2xl">
-    <div class="flex max-h-[calc(100dvh-2rem)] flex-col">
-        <div class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
-            <div>
-                <h2 id="catalog-detail-title" class="text-xl font-bold tracking-tight text-slate-900">Detail katalog</h2>
-                <p id="catalog-detail-subtitle" class="mt-1 text-sm text-slate-500">Informasi lengkap item master katalog.</p>
-            </div>
-            <button id="catalog-detail-close-icon" type="button" data-tooltip="Tutup detail" data-tooltip-placement="left" class="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600" aria-label="Tutup detail">
-                <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                    <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
-                </svg>
-            </button>
-        </div>
-
-        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">
-            <dl class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
-                    <dt id="catalog-detail-name-label" class="text-xs font-semibold tracking-wider text-slate-500 uppercase">Nama</dt>
-                    <dd id="catalog-detail-name" class="mt-1 text-sm font-semibold text-slate-900"></dd>
-                </div>
-                <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
-                    <dt class="text-xs font-semibold tracking-wider text-slate-500 uppercase">Status</dt>
-                    <dd id="catalog-detail-status" class="mt-1 text-sm font-medium text-slate-800"></dd>
-                </div>
-                <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3 sm:col-span-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <dt class="text-xs font-semibold tracking-wider text-slate-500 uppercase">ID Record</dt>
-                        <button id="catalog-detail-copy-id" type="button" data-tooltip="Salin ID ke clipboard" data-tooltip-placement="top" class="cursor-pointer rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-600">Salin ID</button>
-                    </div>
-                    <dd id="catalog-detail-id" class="mt-1 font-mono text-xs font-medium text-slate-700"></dd>
-                </div>
-                <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3 sm:col-span-2">
-                    <dt id="catalog-detail-extra-label" class="text-xs font-semibold tracking-wider text-slate-500 uppercase">Deskripsi</dt>
-                    <dd id="catalog-detail-extra" class="mt-1 text-sm leading-relaxed text-slate-700"></dd>
-                </div>
-                <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
-                    <dt class="text-xs font-semibold tracking-wider text-slate-500 uppercase">Dibuat</dt>
-                    <dd id="catalog-detail-created" class="mt-1 text-sm text-slate-700"></dd>
-                </div>
-                <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
-                    <dt class="text-xs font-semibold tracking-wider text-slate-500 uppercase">Terakhir diperbarui</dt>
-                    <dd id="catalog-detail-updated" class="mt-1 text-sm text-slate-700"></dd>
-                </div>
-            </dl>
-        </div>
-
-        <div class="flex shrink-0 justify-end border-t border-slate-100 bg-slate-50/70 px-6 py-4">
-            <button id="catalog-detail-close" type="button" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-2xs transition-all duration-150 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 active:scale-[0.98]">Tutup</button>
-        </div>
-    </div>
-</dialog>
 
 <!-- Dialog Tambah / Ubah Katalog -->
 <dialog id="catalog-dialog" data-cat-dialog class="m-auto max-h-[calc(100dvh-2rem)] w-[min(100%-2rem,32rem)] overflow-hidden overscroll-contain rounded-2xl border border-slate-200/80 bg-white p-0 shadow-2xl">
@@ -184,14 +134,12 @@ if (!in_array(($userRole ?? ''), ['admin', 'apoteker'], true)) {
                 <p id="catalog-name-hint" class="mt-1.5 text-xs text-slate-500">Wajib diisi dan harus unik (maksimal 100 karakter).</p>
             </div>
 
-            <!-- Field Deskripsi (untuk categories & dosage_forms) -->
             <div id="catalog-description-group">
                 <label for="catalog-description" class="mb-1.5 block text-sm font-medium text-slate-700">Deskripsi <span class="font-normal text-slate-400">(opsional)</span></label>
                 <textarea id="catalog-description" rows="3" maxlength="255" placeholder="Keterangan singkat..." class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15"></textarea>
                 <p class="mt-1.5 text-xs text-slate-500">Maksimal 255 karakter.</p>
             </div>
 
-            <!-- Field Simbol (khusus units) -->
             <div id="catalog-symbol-group" class="hidden">
                 <label for="catalog-symbol" class="mb-1.5 block text-sm font-medium text-slate-700">Simbol satuan <span class="font-normal text-slate-400">(opsional)</span></label>
                 <input id="catalog-symbol" maxlength="20" placeholder="contoh: tab, btl, str" class="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 font-mono text-sm text-slate-800 shadow-2xs outline-none transition-all duration-150 placeholder:font-sans placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15">

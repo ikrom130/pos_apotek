@@ -2,7 +2,6 @@
   const page = document.getElementById("catalogs-page");
   if (!page) return;
 
-  // Konfigurasi metadata per tipe master katalog sesuai skema database & endpoint
   const CATALOG_META = {
     categories: {
       queryType: "categories",
@@ -15,7 +14,6 @@
       nameMaxLength: 100,
       nameLabel: "Nama kategori",
       namePlaceholder: "contoh: Analgesik",
-      extraLabel: "Deskripsi",
       colName: "Nama Kategori & ID",
       colExtra: "Deskripsi",
       searchPlaceholder: "Cari nama kategori atau deskripsi...",
@@ -32,7 +30,6 @@
       nameMaxLength: 100,
       nameLabel: "Nama bentuk sediaan",
       namePlaceholder: "contoh: Tablet, Sirup, Salep",
-      extraLabel: "Deskripsi",
       colName: "Bentuk Sediaan & ID",
       colExtra: "Deskripsi",
       searchPlaceholder: "Cari bentuk sediaan atau deskripsi...",
@@ -49,7 +46,6 @@
       nameMaxLength: 50,
       nameLabel: "Nama satuan",
       namePlaceholder: "contoh: tablet, botol, strip",
-      extraLabel: "Simbol Satuan",
       colName: "Nama Satuan & ID",
       colExtra: "Simbol",
       searchPlaceholder: "Cari nama satuan atau simbol...",
@@ -57,7 +53,6 @@
     },
   };
 
-  // DOM References
   const tabButtons = document.querySelectorAll(".catalog-tab-btn");
   const createBtn = document.getElementById("catalog-create");
   const createLabel = document.getElementById("catalog-create-label");
@@ -72,8 +67,8 @@
   const activeFilter = document.getElementById("catalog-active-filter");
   const prevButton = document.getElementById("catalog-previous");
   const nextButton = document.getElementById("catalog-next");
+  const toastContainer = document.getElementById("catalog-toast-container");
 
-  const detailDialog = document.getElementById("catalog-detail-dialog");
   const dialog = document.getElementById("catalog-dialog");
   const form = document.getElementById("catalog-form");
   const dialogTitle = document.getElementById("catalog-dialog-title");
@@ -94,17 +89,54 @@
   const confirmMessage = document.getElementById("catalog-confirm-message");
   const confirmSubmit = document.getElementById("catalog-confirm-submit");
 
-  // State
   const limit = 20;
   let activeCatalog = "categories";
   let currentPage = 1;
   let totalRows = 0;
   let activeSearch = "";
   let activeStatus = activeFilter ? activeFilter.value : "1";
+  let currentRows = [];
   let onConfirmCallback = null;
 
   function getMeta() {
     return CATALOG_META[activeCatalog] || CATALOG_META.categories;
+  }
+
+  function showToast(message, type = "success") {
+    if (!toastContainer || !message) return;
+
+    const isError = type === "error";
+    const toast = document.createElement("div");
+    toast.setAttribute("role", isError ? "alert" : "status");
+    toast.className = `pointer-events-auto flex w-full items-start justify-between gap-4 rounded-2xl border px-5 py-4 text-white shadow-2xl transition-all ${
+      isError
+        ? "border-red-800/40 bg-red-700"
+        : "border-emerald-800/40 bg-emerald-700"
+    }`;
+
+    const body = document.createElement("div");
+    body.className = "min-w-0 flex-1";
+    body.innerHTML = `
+      <p class="text-xs font-bold tracking-wider uppercase text-white/80"></p>
+      <p class="mt-1 text-base leading-snug font-semibold text-white"></p>
+    `;
+    body.children[0].textContent = isError ? "Terjadi Kesalahan" : "Berhasil";
+    body.children[1].textContent = message;
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.setAttribute("aria-label", "Tutup notifikasi");
+    closeBtn.className =
+      "mt-0.5 shrink-0 cursor-pointer rounded-lg p-1 text-white/80 transition-colors hover:bg-white/15 hover:text-white";
+    closeBtn.innerHTML = `<svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" /></svg>`;
+
+    const removeToast = () => toast.remove();
+    closeBtn.addEventListener("click", removeToast);
+
+    toast.append(body, closeBtn);
+    toastContainer.append(toast);
+
+    window.setTimeout(removeToast, isError ? 5000 : 3200);
   }
 
   function readCookie(name) {
@@ -187,7 +219,6 @@
     colName.textContent = meta.colName;
     colExtra.textContent = meta.colExtra;
 
-    // Penyesuaian field modal form sesuai tipe katalog
     nameLabel.textContent = meta.nameLabel;
     nameInput.maxLength = meta.nameMaxLength;
     nameInput.placeholder = meta.namePlaceholder;
@@ -254,14 +285,12 @@
       const tr = document.createElement("tr");
       tr.className = "hover:bg-slate-50/80";
 
-      // Kolom Nama & ID
       const tdName = document.createElement("td");
       tdName.className = "py-3.5 pl-6 pr-4";
       tdName.innerHTML = `<div class="font-semibold text-slate-900"></div><div class="mt-0.5 font-mono text-xs text-slate-500"></div>`;
       tdName.children[0].textContent = nameVal;
       tdName.children[1].textContent = `ID #${idVal}`;
 
-      // Kolom Deskripsi atau Simbol Satuan
       const tdExtra = document.createElement("td");
       tdExtra.className = "py-3.5 pr-4 text-slate-600";
       if (meta.hasSymbol) {
@@ -278,30 +307,16 @@
         tdExtra.textContent = extraVal || "-";
       }
 
-      // Kolom Aksi
       const tdActions = document.createElement("td");
       tdActions.className = "py-3.5 pr-4";
-      const actWrap = document.createElement("div");
-      actWrap.className = "flex items-center gap-1.5";
-
-      const detailBtn = makeBtn(
-        "Detail",
-        "detail",
-        "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100",
-      );
-      detailBtn.dataset.id = String(idVal);
-
       const editBtn = makeBtn(
         "Ubah",
         "edit",
         "border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100",
       );
       editBtn.dataset.id = String(idVal);
+      tdActions.append(editBtn);
 
-      actWrap.append(detailBtn, editBtn);
-      tdActions.append(actWrap);
-
-      // Kolom Status Switch
       const tdStatus = document.createElement("td");
       tdStatus.className = "py-3.5 pl-4 pr-6 text-right";
       tdStatus.append(makeSwitch(row, idVal, nameVal));
@@ -317,7 +332,7 @@
     status.textContent = `Memuat data ${meta.plural}...`;
 
     const params = new URLSearchParams({
-      type: meta.queryType,
+      resource: meta.queryType,
       page: String(currentPage),
       limit: String(limit),
     });
@@ -326,11 +341,11 @@
 
     try {
       const res = await request(`api/catalogs/list.php?${params}`);
-      const rows = res.data || [];
-      totalRows = Number(res.pagination?.total ?? rows.length);
+      currentRows = res.data || [];
+      totalRows = Number(res.pagination?.total ?? currentRows.length);
       currentPage = Number(res.pagination?.page ?? currentPage);
 
-      render(rows);
+      render(currentRows);
       const totalPages = Math.max(1, Math.ceil(totalRows / limit));
       status.textContent =
         totalRows === 0
@@ -339,13 +354,14 @@
       prevButton.disabled = currentPage <= 1;
       nextButton.disabled = currentPage >= totalPages || totalRows === 0;
     } catch (err) {
+      currentRows = [];
       list.innerHTML = `<tr><td colspan="4" class="px-6 py-10 text-center text-sm text-red-600"></td></tr>`;
       list.querySelector("td").textContent = err.message;
       status.textContent = "Gagal memuat data";
+      showToast(err.message, "error");
     }
   }
 
-  // Event ganti tab katalog
   tabButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       const nextTab = btn.dataset.catalogTab;
@@ -360,7 +376,6 @@
     });
   });
 
-  // Tombol Tambah Katalog
   createBtn?.addEventListener("click", () => {
     const meta = getMeta();
     idInput.value = "";
@@ -373,7 +388,6 @@
     nameInput?.focus();
   });
 
-  // Submit Form Create / Update
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     setError();
@@ -395,7 +409,7 @@
 
     saveButton.disabled = true;
     try {
-      const params = new URLSearchParams({ type: meta.queryType });
+      const params = new URLSearchParams({ resource: meta.queryType });
       if (isEdit) params.set("id", editingId);
 
       const url = isEdit
@@ -408,15 +422,21 @@
       });
       closeDialog(dialog);
       await load(isEdit ? currentPage : 1);
+      showToast(
+        isEdit
+          ? `${meta.singular} berhasil diperbarui.`
+          : `${meta.singular} berhasil ditambahkan.`,
+        "success",
+      );
     } catch (err) {
       setError(err.message);
+      showToast(err.message, "error");
     } finally {
       saveButton.disabled = false;
     }
   });
 
-  // Delegasi klik pada baris tabel (Detail, Ubah, Toggle Active)
-  list?.addEventListener("click", async (e) => {
+  list?.addEventListener("click", (e) => {
     const target = e.target.closest("[data-action]");
     if (!target) return;
 
@@ -424,86 +444,60 @@
     const action = target.dataset.action;
     const id = target.dataset.id;
 
-    if (action === "detail") {
-      try {
-        const params = new URLSearchParams({ type: meta.queryType, id });
-        const res = await request(`api/catalogs/detail.php?${params}`);
-        const d = res.data || {};
-
-        document.getElementById("catalog-detail-title").textContent =
-          `Detail ${meta.singular}`;
-        document.getElementById("catalog-detail-name-label").textContent =
-          meta.nameLabel;
-        document.getElementById("catalog-detail-name").textContent =
-          d[meta.nameField] || "-";
-        document.getElementById("catalog-detail-id").textContent = String(
-          d[meta.idField] ?? id,
-        );
-        document.getElementById("catalog-detail-status").textContent =
-          Number(d.is_active) === 1 ? "Aktif" : "Nonaktif";
-        document.getElementById("catalog-detail-extra-label").textContent =
-          meta.extraLabel;
-        document.getElementById("catalog-detail-extra").textContent =
-          d[meta.extraField] || "-";
-        document.getElementById("catalog-detail-created").textContent =
-          d.created_at || "-";
-        document.getElementById("catalog-detail-updated").textContent =
-          d.updated_at || "-";
-
-        openDialog(detailDialog);
-      } catch (err) {
-        status.textContent = err.message;
+    if (action === "edit") {
+      const row = currentRows.find(
+        (item) => String(item[meta.idField]) === String(id),
+      );
+      if (!row) {
+        showToast("Data katalog tidak ditemukan pada halaman aktif.", "error");
+        return;
       }
-    } else if (action === "edit") {
-      try {
-        const params = new URLSearchParams({ type: meta.queryType, id });
-        const res = await request(`api/catalogs/detail.php?${params}`);
-        const d = res.data || {};
 
-        idInput.value = String(d[meta.idField] ?? id);
-        dialogTitle.textContent = `Ubah ${meta.singular}`;
-        dialogSubtitle.textContent = `Perbarui informasi ${meta.singular}.`;
-        saveButton.textContent = "Perbarui";
+      idInput.value = String(row[meta.idField] ?? id);
+      dialogTitle.textContent = `Ubah ${meta.singular}`;
+      dialogSubtitle.textContent = `Perbarui informasi ${meta.singular}.`;
+      saveButton.textContent = "Perbarui";
 
-        nameInput.value = d[meta.nameField] || "";
-        if (meta.hasSymbol) {
-          symbolInput.value = d.unit_symbol || "";
-        } else {
-          descInput.value = d.description || "";
-        }
-
-        setError();
-        openDialog(dialog);
-        nameInput?.focus();
-      } catch (err) {
-        status.textContent = err.message;
+      nameInput.value = row[meta.nameField] || "";
+      if (meta.hasSymbol) {
+        symbolInput.value = row.unit_symbol || "";
+      } else {
+        descInput.value = row.description || "";
       }
+
+      setError();
+      openDialog(dialog);
+      nameInput?.focus();
     } else if (action === "toggle") {
       const nextActive = target.dataset.active !== "1";
+      const itemName = target.dataset.name || id;
       confirmTitle.textContent = nextActive
         ? `Aktifkan ${meta.singular}`
         : `Nonaktifkan ${meta.singular}`;
-      confirmMessage.textContent = `Ubah status "${target.dataset.name || id}" menjadi ${
+      confirmMessage.textContent = `Ubah status "${itemName}" menjadi ${
         nextActive ? "Aktif" : "Nonaktif"
       }?`;
 
       onConfirmCallback = async () => {
         try {
-          const params = new URLSearchParams({ type: meta.queryType, id });
+          const params = new URLSearchParams({ resource: meta.queryType, id });
           await request(`api/catalogs/status.php?${params}`, {
             method: "PATCH",
             body: JSON.stringify({ is_active: nextActive }),
           });
           await load(currentPage);
+          showToast(
+            `Status "${itemName}" diubah menjadi ${nextActive ? "Aktif" : "Nonaktif"}.`,
+            "success",
+          );
         } catch (err) {
-          status.textContent = err.message;
+          showToast(err.message, "error");
         }
       };
       openDialog(confirmDialog);
     }
   });
 
-  // Konfirmasi aktivasi / penonaktifan
   confirmSubmit?.addEventListener("click", async () => {
     const fn = onConfirmCallback;
     onConfirmCallback = null;
@@ -518,30 +512,13 @@
       closeDialog(confirmDialog);
     });
 
-  // Penutupan dialog & salin ID
   document
     .getElementById("catalog-cancel")
     ?.addEventListener("click", () => closeDialog(dialog));
   document
     .getElementById("catalog-dialog-close-icon")
     ?.addEventListener("click", () => closeDialog(dialog));
-  document
-    .getElementById("catalog-detail-close")
-    ?.addEventListener("click", () => closeDialog(detailDialog));
-  document
-    .getElementById("catalog-detail-close-icon")
-    ?.addEventListener("click", () => closeDialog(detailDialog));
 
-  document
-    .getElementById("catalog-detail-copy-id")
-    ?.addEventListener("click", () => {
-      const val = document
-        .getElementById("catalog-detail-id")
-        ?.textContent?.trim();
-      if (val) navigator.clipboard?.writeText(val).catch(() => {});
-    });
-
-  // Pencarian & Filter
   searchForm?.addEventListener("submit", (e) => {
     e.preventDefault();
     activeSearch = searchInput.value.trim();
@@ -569,7 +546,6 @@
     load(1);
   });
 
-  // Paginasi
   prevButton?.addEventListener(
     "click",
     () => currentPage > 1 && load(currentPage - 1),
@@ -579,13 +555,12 @@
     if (currentPage < totalPages) load(currentPage + 1);
   });
 
-  [detailDialog, dialog, confirmDialog].forEach((dlg) => {
+  [dialog, confirmDialog].forEach((dlg) => {
     dlg?.addEventListener("click", (e) => {
       if (e.target === dlg) closeDialog(dlg);
     });
   });
 
-  // Inisialisasi awal
   syncTabUI();
   load(1);
 })();
