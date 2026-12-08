@@ -14,6 +14,7 @@ $routes = [
     'dashboard' => ['title' => 'Dashboard | POS Apotek', 'view' => __DIR__ . '/views/dashboard/content.php', 'roles' => ['admin', 'apoteker']],
     'employees' => ['title' => 'Master Pegawai | POS Apotek', 'view' => __DIR__ . '/views/employees/content.php', 'roles' => ['admin']],
     'products' => ['title' => 'Master Produk | POS Apotek', 'view' => __DIR__ . '/views/products/content.php', 'roles' => ['admin', 'apoteker']],
+    'catalogs' => ['title' => 'Master Katalog | POS Apotek', 'view' => __DIR__ . '/views/catalogs/content.php', 'roles' => ['admin', 'apoteker']],
     'suppliers' => ['title' => 'Master Supplier | POS Apotek', 'view' => __DIR__ . '/views/suppliers/content.php', 'roles' => ['admin', 'apoteker']],
     'purchases' => ['title' => 'Pembelian | POS Apotek', 'view' => __DIR__ . '/views/purchases/content.php', 'roles' => ['admin', 'apoteker']],
     'sales' => ['title' => 'Penjualan | POS Apotek', 'view' => __DIR__ . '/views/sales/content.php', 'roles' => ['admin', 'kasir']],
@@ -44,7 +45,15 @@ if (!is_string($page) || !isset($routes[$page])) {
 $route = $routes[$page];
 if (!in_array($userRole, $route['roles'], true)) {
     $roleLabels = ['admin' => 'Admin', 'apoteker' => 'Apoteker', 'kasir' => 'Kasir'];
-    $pageLabels = ['dashboard' => 'Dashboard', 'employees' => 'Master Pegawai', 'products' => 'Master Produk', 'suppliers' => 'Master Supplier', 'purchases' => 'Pembelian', 'sales' => 'Penjualan'];
+    $pageLabels = [
+        'dashboard' => 'Dashboard',
+        'employees' => 'Master Pegawai',
+        'products' => 'Master Produk',
+        'catalogs' => 'Master Katalog',
+        'suppliers' => 'Master Supplier',
+        'purchases' => 'Pembelian',
+        'sales' => 'Penjualan',
+    ];
     $roleLabel = $roleLabels[$userRole] ?? 'akun Anda';
     $requestedPage = $pageLabels[$page] ?? 'halaman ini';
     $message = 'Role ' . $roleLabel . ' tidak diizinkan membuka ' . $requestedPage . '.';

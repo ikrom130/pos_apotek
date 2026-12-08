@@ -17,6 +17,7 @@ $icon = static fn (string $body): string =>
 
 $dashboardIcon = '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>';
 $productIcon = '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>';
+$catalogIcon = '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>';
 $supplierIcon = '<path d="M10 17h4V5H2v12h3"/><path d="M14 9h4l4 4v4h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>';
 $employeeIcon = '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>';
 $purchaseIcon = '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.96-1.6L22 8H5"/>';
@@ -28,6 +29,7 @@ $menuByRole = [
             ['page' => 'dashboard', 'label' => 'Dashboard', 'icon' => $icon($dashboardIcon)],
             ['page' => 'employees', 'label' => 'Pegawai', 'icon' => $icon($employeeIcon)],
             ['page' => 'products', 'label' => 'Produk', 'icon' => $icon($productIcon)],
+            ['page' => 'catalogs', 'label' => 'Katalog', 'icon' => $icon($catalogIcon)],
             ['page' => 'suppliers', 'label' => 'Supplier', 'icon' => $icon($supplierIcon)],
         ],
         'operasional' => [
@@ -39,6 +41,7 @@ $menuByRole = [
         'utama' => [
             ['page' => 'dashboard', 'label' => 'Dashboard', 'icon' => $icon($dashboardIcon)],
             ['page' => 'products', 'label' => 'Produk', 'icon' => $icon($productIcon)],
+            ['page' => 'catalogs', 'label' => 'Katalog', 'icon' => $icon($catalogIcon)],
             ['page' => 'suppliers', 'label' => 'Supplier', 'icon' => $icon($supplierIcon)],
         ],
         'operasional' => [
