@@ -22,6 +22,42 @@
   const limit = 20;
   let optionsData = { categories: [], dosage_forms: [], units: [] };
 
+  const CATALOG_META = {
+    categories: {
+      badge: "Kategori",
+      nameField: "category_name",
+      idField: "category_id",
+      namePlaceholder: "Nama kategori baru",
+      extraField: "description",
+      extraPlaceholder: "Deskripsi (opsional)",
+      extraMaxLength: 255,
+      selectSelector: "[data-select-categories]",
+      emptyLabel: "-- Tanpa kategori --",
+    },
+    dosage_forms: {
+      badge: "Sediaan",
+      nameField: "form_name",
+      idField: "dosage_form_id",
+      namePlaceholder: "Nama bentuk sediaan baru",
+      extraField: "description",
+      extraPlaceholder: "Deskripsi (opsional)",
+      extraMaxLength: 255,
+      selectSelector: "[data-select-dosage-forms]",
+      emptyLabel: "-- Tanpa bentuk sediaan --",
+    },
+    units: {
+      badge: "Satuan",
+      nameField: "unit_name",
+      idField: "unit_id",
+      namePlaceholder: "Nama satuan baru",
+      extraField: "unit_symbol",
+      extraPlaceholder: "Simbol (opsional)",
+      extraMaxLength: 20,
+      selectSelector: "[data-select-units]",
+      emptyLabel: null,
+    },
+  };
+
   function readCookie(name) {
     const item = document.cookie
       .split("; ")
@@ -64,8 +100,9 @@
       headers,
     });
     const data = await res.json().catch(() => null);
-    if (!res.ok || data?.status === "error")
+    if (!res.ok || data?.status === "error") {
       throw new Error(data?.message || `Gagal (${res.status})`);
+    }
     return data;
   };
 
@@ -89,6 +126,15 @@
     el.classList.toggle("hidden", !msg);
   };
 
+  const syncBaseUnitLabel = () => {
+    const labelEl = $("create-base-unit-label");
+    const stockSel = $("create-stock-unit");
+    if (!labelEl || !stockSel) return;
+    const selectedText =
+      stockSel.options[stockSel.selectedIndex]?.textContent?.trim() || "-";
+    labelEl.textContent = selectedText;
+  };
+
   const fillSelect = (sel, items, valKey, labelKey, placeholder = null) => {
     if (!sel) return;
     const prev = sel.value;
@@ -105,7 +151,9 @@
       opt.textContent = item[labelKey];
       sel.append(opt);
     });
-    if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+    if (prev && [...sel.options].some((o) => o.value === prev)) {
+      sel.value = prev;
+    }
   };
 
   const refreshDropdowns = () => {
@@ -132,6 +180,7 @@
       .forEach((sel) => {
         fillSelect(sel, optionsData.units, "unit_id", "unit_name");
       });
+    syncBaseUnitLabel();
   };
 
   const loadOptions = async () => {
@@ -140,18 +189,25 @@
     refreshDropdowns();
   };
 
+  const extractCreatedId = (res, type) => {
+    const meta = CATALOG_META[type];
+    const candidates = [
+      meta ? res?.data?.[meta.idField] : null,
+      res?.data?.id,
+      res?.id,
+    ];
+    for (const val of candidates) {
+      if (val !== undefined && val !== null && String(val).trim() !== "") {
+        return String(val);
+      }
+    }
+    return "";
+  };
+
   const addCatalogRow = (dlg, type) => {
     const container = dlg?.querySelector("[data-catalog-rows]");
-    if (!container) return;
-
-    const meta = {
-      categories: { badge: "Kategori", placeholder: "Nama kategori baru" },
-      dosage_forms: {
-        badge: "Sediaan",
-        placeholder: "Nama bentuk sediaan baru",
-      },
-      units: { badge: "Satuan", placeholder: "Nama satuan baru" },
-    }[type] || { badge: "Katalog", placeholder: "Nama katalog baru" };
+    const meta = CATALOG_META[type];
+    if (!container || !meta) return;
 
     const wrap = document.createElement("div");
     wrap.className = "space-y-1.5";
@@ -161,79 +217,71 @@
 
     const badge = document.createElement("span");
     badge.className =
-      "inline-flex h-9 shrink-0 items-center rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-800";
+      "inline-flex h-10 shrink-0 items-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-sm font-semibold text-emerald-800";
     badge.textContent = meta.badge;
 
     const nameInput = document.createElement("input");
     nameInput.type = "text";
-    nameInput.placeholder = meta.placeholder;
+    nameInput.placeholder = meta.namePlaceholder;
     nameInput.className =
-      "h-9 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15";
+      "h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15";
 
-    let symInput = null;
-    if (type === "units") {
-      symInput = document.createElement("input");
-      symInput.type = "text";
-      symInput.maxLength = 20;
-      symInput.placeholder = "Simbol (opsional)";
-      symInput.className =
-        "h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15 sm:w-32";
-    }
+    const extraInput = document.createElement("input");
+    extraInput.type = "text";
+    extraInput.maxLength = meta.extraMaxLength;
+    extraInput.placeholder = meta.extraPlaceholder;
+    extraInput.className =
+      type === "units"
+        ? "h-10 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm text-slate-800 outline-none placeholder:font-sans focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15 sm:w-36"
+        : "h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15 sm:w-44";
 
     const addBtn = document.createElement("button");
     addBtn.type = "button";
     addBtn.textContent = "Tambah";
     addBtn.className =
-      "h-9 shrink-0 cursor-pointer rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50";
+      "h-10 shrink-0 cursor-pointer rounded-lg bg-emerald-600 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50";
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.textContent = "Hapus";
     delBtn.className =
-      "h-9 shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100";
+      "h-10 shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100";
     delBtn.addEventListener("click", () => wrap.remove());
 
-    row.append(badge, nameInput);
-    if (symInput) row.append(symInput);
-    row.append(addBtn, delBtn);
+    row.append(badge, nameInput, extraInput, addBtn, delBtn);
 
     const errText = document.createElement("p");
-    errText.className = "hidden text-xs font-medium text-red-700";
+    errText.className = "hidden text-sm font-medium text-red-700";
     errText.setAttribute("role", "alert");
 
     addBtn.addEventListener("click", async () => {
       showErr(errText);
       const name = nameInput.value.trim();
       if (!name) {
-        showErr(errText, "Nama wajib diisi.");
+        showErr(errText, `${meta.badge} wajib diisi.`);
         nameInput.focus();
         return;
       }
 
-      const payload = { type };
-      if (type === "categories") payload.category_name = name;
-      if (type === "dosage_forms") payload.form_name = name;
-      if (type === "units") {
-        payload.unit_name = name;
-        const sym = symInput?.value.trim() || "";
-        if (sym) payload.unit_symbol = sym;
-      }
+      const extraVal = extraInput.value.trim();
+      const payload = {
+        [meta.nameField]: name,
+        [meta.extraField]: extraVal === "" ? null : extraVal,
+      };
 
       addBtn.disabled = true;
       try {
-        const res = await api("api/catalogs/create.php", {
+        const qs = new URLSearchParams({ resource: type });
+        const res = await api(`api/catalogs/create.php?${qs}`, {
           method: "POST",
           body: JSON.stringify(payload),
         });
         await loadOptions();
 
-        const newId = res?.id ? String(res.id) : "";
+        const newId = extractCreatedId(res, type);
         if (newId) {
-          if (type === "categories") {
-            const sel = dlg.querySelector("[data-select-categories]");
-            if (sel) sel.value = newId;
-          } else if (type === "dosage_forms") {
-            const sel = dlg.querySelector("[data-select-dosage-forms]");
+          if (type === "categories" || type === "dosage_forms") {
+            const sel = dlg.querySelector(meta.selectSelector);
             if (sel) sel.value = newId;
           } else if (type === "units") {
             const stockSel = dlg.querySelector("[data-select-units]");
@@ -242,6 +290,7 @@
               "[data-extra-units] > div:last-child .unit-id",
             );
             if (lastUnitSel) lastUnitSel.value = newId;
+            syncBaseUnitLabel();
           }
         }
         wrap.remove();
@@ -252,12 +301,14 @@
       }
     });
 
-    nameInput.addEventListener("keydown", (ev) => {
+    const handleEnter = (ev) => {
       if (ev.key === "Enter") {
         ev.preventDefault();
         addBtn.click();
       }
-    });
+    };
+    nameInput.addEventListener("keydown", handleEnter);
+    extraInput.addEventListener("keydown", handleEnter);
 
     wrap.append(row, errText);
     container.append(wrap);
@@ -273,7 +324,7 @@
 
     const sel = document.createElement("select");
     sel.className =
-      "unit-id h-9 flex-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs text-slate-800 outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15";
+      "unit-id h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15";
     optionsData.units.forEach((u) => {
       const opt = document.createElement("option");
       opt.value = String(u.unit_id);
@@ -284,20 +335,20 @@
 
     const factor = document.createElement("input");
     factor.type = "number";
-    factor.min = "1";
+    factor.min = "2";
     factor.step = "1";
-    factor.placeholder = "Faktor (bil. bulat)";
+    factor.placeholder = "Faktor (min. 2)";
     if (preset?.conversion_factor != null) {
       factor.value = String(preset.conversion_factor);
     }
     factor.className =
-      "unit-factor h-9 w-36 rounded-xl border border-slate-200 bg-white px-2.5 text-xs text-slate-800 outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15";
+      "unit-factor h-10 w-40 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-500/15";
 
     const del = document.createElement("button");
     del.type = "button";
     del.textContent = "Hapus";
     del.className =
-      "cursor-pointer rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-slate-600 hover:bg-slate-100";
+      "h-10 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100";
     del.addEventListener("click", () => row.remove());
 
     row.append(sel, factor, del);
@@ -311,8 +362,11 @@
     for (const row of rows) {
       const uId = Number(row.querySelector(".unit-id")?.value);
       const factor = Number(row.querySelector(".unit-factor")?.value);
-      if (!Number.isInteger(factor) || factor < 1) {
-        showErr(errEl, "Faktor konversi harus bilangan bulat positif.");
+      if (!Number.isInteger(factor) || factor < 2) {
+        showErr(
+          errEl,
+          "Faktor konversi satuan turunan harus bilangan bulat minimal 2.",
+        );
         return null;
       }
       units.push({
@@ -392,11 +446,20 @@
     }
   };
 
+  $("create-stock-unit")?.addEventListener("change", syncBaseUnitLabel);
+
   $("product-create")?.addEventListener("click", async () => {
-    await loadOptions().catch(() => {});
     $("create-product-form")?.reset();
+    $("create-category").value = "";
+    $("create-dosage-form").value = "";
     createDialog.querySelector("[data-extra-units]").innerHTML = "";
+    createDialog.querySelector("[data-catalog-rows]").innerHTML = "";
     showErr($("create-form-error"));
+    await loadOptions().catch(() => {});
+    if ($("create-stock-unit")?.options.length) {
+      $("create-stock-unit").selectedIndex = 0;
+    }
+    syncBaseUnitLabel();
     openDlg(createDialog);
   });
 
@@ -501,7 +564,7 @@
         unitsBody.innerHTML = "";
         (d.units || []).forEach((u) => {
           const tr = document.createElement("tr");
-          tr.innerHTML = `<td class="px-3 py-2"></td><td class="px-3 py-2"></td><td class="px-3 py-2"></td><td class="px-3 py-2"></td>`;
+          tr.innerHTML = `<td class="px-3.5 py-2.5"></td><td class="px-3.5 py-2.5"></td><td class="px-3.5 py-2.5"></td><td class="px-3.5 py-2.5"></td>`;
           tr.children[0].textContent = u.unit_name;
           tr.children[1].textContent = String(u.conversion_factor);
           tr.children[2].textContent = String(u.selling_price ?? "0.00");
@@ -536,6 +599,7 @@
           .filter((u) => Number(u.is_stock_unit) !== 1)
           .forEach((u) => addUnitRow(setDialog, u));
 
+        setDialog.querySelector("[data-catalog-rows]").innerHTML = "";
         showErr($("set-form-error"));
         openDlg(setDialog);
       } catch (err) {
