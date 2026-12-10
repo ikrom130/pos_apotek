@@ -2,12 +2,10 @@
 
 declare(strict_types=1);
 
-if (!defined('APP_WEB_ENTRY'))
-{
+if (!defined('APP_WEB_ENTRY')) {
     http_response_code(404);
     exit;
 }
-
 ?>
 <section aria-labelledby="page-title">
     <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -18,7 +16,7 @@ if (!defined('APP_WEB_ENTRY'))
         </div>
 
         <?php if (in_array($userRole, ['admin', 'kasir'], true)): ?>
-            <a href="index.php?page=sales" class="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700">
+            <a href="index.php?page=sales" data-tooltip="Buat transaksi penjualan baru" data-tooltip-placement="bottom" class="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-4">
                     <path d="M12 5v14M5 12h14"/>
                 </svg>
@@ -32,7 +30,7 @@ if (!defined('APP_WEB_ENTRY'))
     </p>
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan metrik">
-        <article id="penjualan" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <article id="penjualan" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div class="flex items-center justify-between">
                 <p class="text-sm text-slate-500">Penjualan hari ini</p>
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5 text-emerald-700">
@@ -43,7 +41,7 @@ if (!defined('APP_WEB_ENTRY'))
             <p class="mt-1 text-xs text-slate-400">Nilai contoh</p>
         </article>
 
-        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div class="flex items-center justify-between">
                 <p class="text-sm text-slate-500">Transaksi hari ini</p>
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5 text-sky-700">
@@ -54,7 +52,7 @@ if (!defined('APP_WEB_ENTRY'))
             <p class="mt-1 text-xs text-slate-400">Jumlah contoh</p>
         </article>
 
-        <article id="produk" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <article id="produk" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div class="flex items-center justify-between">
                 <p class="text-sm text-slate-500">Produk aktif</p>
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5 text-violet-700">
@@ -66,7 +64,7 @@ if (!defined('APP_WEB_ENTRY'))
             <p class="mt-1 text-xs text-slate-400">Jumlah contoh</p>
         </article>
 
-        <article id="supplier" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <article id="supplier" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div class="flex items-center justify-between">
                 <p class="text-sm text-slate-500">Supplier aktif</p>
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5 text-orange-700">
@@ -82,7 +80,7 @@ if (!defined('APP_WEB_ENTRY'))
     </div>
 
     <div class="mt-5 grid gap-5 xl:grid-cols-3">
-        <section id="laporan" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
+        <section id="laporan" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6 xl:col-span-2">
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <h2 class="font-bold text-slate-900">Aktivitas terbaru</h2>
@@ -92,7 +90,7 @@ if (!defined('APP_WEB_ENTRY'))
             </div>
 
             <div class="mt-5 overflow-x-auto">
-                <table class="w-full min-w-[520px] text-left text-sm">
+                <table class="w-full min-w-130 text-left text-sm">
                     <thead class="text-xs text-slate-400">
                         <tr>
                             <th class="pb-3 font-medium">Aktivitas</th>
@@ -125,34 +123,34 @@ if (!defined('APP_WEB_ENTRY'))
             </div>
         </section>
 
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
             <h2 class="font-bold text-slate-900">Akses cepat</h2>
             <p class="mt-1 text-xs text-slate-500">Menu yang tersedia untuk role Anda</p>
 
             <div class="mt-4 space-y-2">
                 <?php if (in_array($userRole, ['admin', 'apoteker'], true)): ?>
-                    <a href="index.php?page=products" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
+                    <a href="index.php?page=products" data-tooltip="Buka Master Produk" data-tooltip-placement="left" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
                         <span>Kelola produk</span><span aria-hidden="true">→</span>
                     </a>
-                    <a href="index.php?page=suppliers" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
+                    <a href="index.php?page=suppliers" data-tooltip="Buka Master Supplier" data-tooltip-placement="left" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
                         <span>Data supplier</span><span aria-hidden="true">→</span>
                     </a>
                 <?php endif; ?>
 
                 <?php if ($userRole === 'admin'): ?>
-                    <a href="index.php?page=employees" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
+                    <a href="index.php?page=employees" data-tooltip="Buka Master Pegawai" data-tooltip-placement="left" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
                         <span>Data pegawai</span><span aria-hidden="true">→</span>
                     </a>
                 <?php endif; ?>
 
                 <?php if (in_array($userRole, ['admin', 'apoteker'], true)): ?>
-                    <a href="index.php?page=purchases" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
+                    <a href="index.php?page=purchases" data-tooltip="Buka halaman Pembelian" data-tooltip-placement="left" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
                         <span>Halaman pembelian</span><span aria-hidden="true">→</span>
                     </a>
                 <?php endif; ?>
 
                 <?php if (in_array($userRole, ['admin', 'kasir'], true)): ?>
-                    <a href="index.php?page=sales" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-emerald-50">
+                    <a href="index.php?page=sales" data-tooltip="Buka halaman Penjualan" data-tooltip-placement="left" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
                         <span>Halaman penjualan</span><span aria-hidden="true">→</span>
                     </a>
                 <?php endif; ?>
@@ -162,3 +160,5 @@ if (!defined('APP_WEB_ENTRY'))
 
     <footer class="py-6 text-center text-xs text-slate-400">POS Apotek</footer>
 </section>
+
+<script src="assets/js/dashboard.js" defer></script>

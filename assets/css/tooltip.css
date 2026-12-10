@@ -1,0 +1,32 @@
+.app-tooltip {
+  position: fixed;
+  z-index: 80;
+  width: max-content;
+  max-width: 17rem;
+  border-radius: 0.75rem;
+  background: #0f172a;
+  padding: 0.5rem 0.75rem;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  box-shadow: 0 8px 20px rgb(15 23 42 / 18%);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    visibility 160ms ease;
+}
+
+.app-tooltip[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-tooltip {
+    transition: none;
+  }
+}

@@ -2,27 +2,89 @@
   const form = document.getElementById("login-form");
   const usernameInput = document.getElementById("username");
   const passwordInput = document.getElementById("password");
+  const togglePasswordBtn = document.getElementById("toggle-password");
+  const passwordTooltip = document.getElementById("password-tooltip");
+  const eyeOpen = document.getElementById("eye-open");
+  const eyeClosed = document.getElementById("eye-closed");
+  const capsWarning = document.getElementById("caps-warning");
   const submitButton = document.getElementById("login-submit");
-  const message = document.getElementById("login-message");
+  const submitSpinner = document.getElementById("submit-spinner");
+  const submitText = document.getElementById("submit-text");
+  const messageBox = document.getElementById("login-message");
+  const messageText = document.getElementById("login-message-text");
+  const sessionLoader = document.getElementById("session-loader");
+
   if (
     !form ||
     !usernameInput ||
     !passwordInput ||
     !submitButton ||
-    !message ||
+    !messageBox ||
     !window.posAuth
-  )
+  ) {
+    sessionLoader?.remove();
     return;
+  }
 
-  function showMessage(text) {
-    message.textContent = text;
-    message.classList.remove(
+  // Toggle Lihat/Sembunyikan Kata Sandi + Tooltip
+  togglePasswordBtn?.addEventListener("click", () => {
+    const isPassword = passwordInput.type === "password";
+    const nextLabel = isPassword
+      ? "Sembunyikan kata sandi"
+      : "Tampilkan kata sandi";
+
+    passwordInput.type = isPassword ? "text" : "password";
+    eyeOpen?.classList.toggle("hidden", isPassword);
+    eyeClosed?.classList.toggle("hidden", !isPassword);
+    togglePasswordBtn.setAttribute("aria-label", nextLabel);
+    togglePasswordBtn.setAttribute("data-tooltip", nextLabel);
+    if (passwordTooltip?.firstChild) {
+      passwordTooltip.firstChild.textContent = nextLabel;
+    }
+  });
+
+  // Deteksi Caps Lock saat mengetik password
+  passwordInput.addEventListener("keyup", (e) => {
+    if (e.getModifierState && capsWarning) {
+      capsWarning.classList.toggle("hidden", !e.getModifierState("CapsLock"));
+    }
+  });
+
+  function showMessage(text, type = "error") {
+    if (messageText) {
+      messageText.textContent = text;
+    } else {
+      messageBox.textContent = text;
+    }
+    messageBox.classList.remove(
       "hidden",
       "border-emerald-200",
       "bg-emerald-50",
       "text-emerald-800",
+      "border-red-200",
+      "bg-red-50",
+      "text-red-800",
     );
-    message.classList.add("border-red-200", "bg-red-50", "text-red-800");
+
+    if (type === "success") {
+      messageBox.classList.add(
+        "border-emerald-200",
+        "bg-emerald-50",
+        "text-emerald-800",
+      );
+    } else {
+      messageBox.classList.add("border-red-200", "bg-red-50", "text-red-800");
+    }
+  }
+
+  function setLoading(isLoading) {
+    submitButton.disabled = isLoading;
+    submitSpinner?.classList.toggle("hidden", !isLoading);
+    if (submitText) {
+      submitText.textContent = isLoading ? "Memeriksa..." : "Masuk";
+    } else {
+      submitButton.textContent = isLoading ? "Memeriksa..." : "Masuk";
+    }
   }
 
   async function readJson(response) {
@@ -72,30 +134,41 @@
       window.location.replace(window.posAuth.landingPage(employee));
       return true;
     })
-    .catch(() => false);
+    .catch(() => false)
+    .finally(() => {
+      if (sessionLoader) {
+        sessionLoader.classList.add("opacity-0", "pointer-events-none");
+        setTimeout(() => sessionLoader.remove(), 300);
+      }
+    });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (await restoreReady) return;
-    message.classList.add("hidden");
+    messageBox.classList.add("hidden");
 
     const username = usernameInput.value.trim();
     const password = passwordInput.value;
-    if (!username || !password) {
-      showMessage(
-        !username ? "Username wajib diisi." : "Kata sandi wajib diisi.",
-      );
+
+    if (!username) {
+      showMessage("Username wajib diisi.");
+      usernameInput.focus();
+      return;
+    }
+    if (!password) {
+      showMessage("Kata sandi wajib diisi.");
+      passwordInput.focus();
       return;
     }
     if (!/^[a-zA-Z0-9._-]{3,50}$/.test(username)) {
       showMessage(
         "Username harus 3–50 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.",
       );
+      usernameInput.focus();
       return;
     }
 
-    submitButton.disabled = true;
-    submitButton.textContent = "Memeriksa...";
+    setLoading(true);
     try {
       const csrf = await window.posAuth.getCsrfToken();
       const response = await fetch("auth/login-process.php", {
@@ -109,8 +182,11 @@
         body: JSON.stringify({ username, password }),
       });
       const data = await readJson(response);
-      if (!response.ok || data.status !== "success")
+      if (!response.ok || data.status !== "success") {
         throw new Error(loginError(response, data));
+      }
+
+      showMessage("Berhasil masuk! Mengalihkan ke dasbor...", "success");
       window.location.replace(window.posAuth.landingPage(data.employee));
     } catch (error) {
       showMessage(
@@ -120,8 +196,7 @@
             ? error.message
             : "Login gagal diproses.",
       );
-      submitButton.disabled = false;
-      submitButton.textContent = "Masuk";
+      setLoading(false);
     }
   });
 })();
