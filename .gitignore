@@ -5,3 +5,4 @@ tests/fixtures/*.key
 vendor/
 .phpunit.result.cache
 /assets/css/output.css
+docs/pos_apotek_target.sql
